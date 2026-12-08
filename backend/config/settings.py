@@ -106,6 +106,9 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],
     "EXCEPTION_HANDLER": "core.errors.exception_handler",
+    # The browsable HTML API is a developer tool; production returns JSON only.
+    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"]
+    + ([] if not DEBUG else ["rest_framework.renderers.BrowsableAPIRenderer"]),
 }
 
 SECURE_COOKIES = os.environ.get("DJANGO_SECURE_COOKIES", "0" if DEBUG else "1") == "1"
@@ -140,6 +143,10 @@ OVERPASS_URLS = [u.strip() for u in os.environ.get(
     os.environ.get("OVERPASS_URL", "https://overpass-api.de/api/interpreter,https://overpass.private.coffee/api/interpreter"),
 ).split(",") if u.strip()]
 OPEN_METEO_GEOCODING_URL = os.environ.get("OPEN_METEO_GEOCODING_URL", "https://geocoding-api.open-meteo.com/v1/search")
+# Tests only: point catalogue base URLs elsewhere, e.g. "strathmore=http://127.0.0.1:8099/strathmore".
+CATALOGUE_URL_OVERRIDES = dict(
+    pair.split("=", 1) for pair in os.environ.get("CATALOGUE_URL_OVERRIDES", "").split(",") if "=" in pair
+)
 # Optional. A free key (geoapify.com) adds a geocoding + library provider on separate infrastructure.
 GEOAPIFY_API_KEY = os.environ.get("GEOAPIFY_API_KEY", "")
 SEARCH_RADIUS_MILES = 5.0

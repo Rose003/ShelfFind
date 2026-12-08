@@ -52,8 +52,15 @@ export default function LibraryMap({ origin, libraries, activeId, onSelect }) {
   }, [origin, libraries, onSelect])
 
   useEffect(() => {
-    Object.entries(markers.current).forEach(([id, m]) => m.setStyle({ radius: id === activeId ? 12 : 8 }))
-    if (activeId && markers.current[activeId]) markers.current[activeId].openTooltip()
+    // Highlight only the active library and show only its label, so labels never pile up.
+    Object.entries(markers.current).forEach(([id, m]) => {
+      m.setStyle({ radius: id === activeId ? 12 : 8 })
+      if (id !== activeId) m.closeTooltip()
+    })
+    if (activeId && markers.current[activeId]) {
+      markers.current[activeId].bringToFront()
+      markers.current[activeId].openTooltip()
+    }
   }, [activeId])
 
   return <div ref={el} className="map" role="img" aria-label="Map of libraries near the search location" />

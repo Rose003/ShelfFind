@@ -479,3 +479,9 @@ footer.site-footer { text-align: left; padding: 0; background: var(--card); bord
 html, body { overflow-x: clip; }
 .hero { margin-inline: calc(50% - 50vw); padding-inline: clamp(16px, 3vw, 48px); grid-template-columns: minmax(0, 1fr) minmax(0, 640px) minmax(0, 1fr); }
 .steps { margin-inline: 0; }
+
+/* live catalogue status */
+.live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; margin-right: 6px; vertical-align: middle; animation: pulse 1.8s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+.catalogue-line { margin: 2px 0 0; color: var(--muted); }

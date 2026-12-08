@@ -3,6 +3,10 @@ Recorded real responses: Open Library search (2026-12-08) and Nominatim's librar
 Reproduces the failures seen on 2026-12-09: Nominatim geocoding -> 403, Overpass -> 502 "at capacity".
 Geocoding therefore falls back to Open-Meteo and library search to Nominatim's area search."""
 import json, math, os, re
+FIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "backend", "core", "fixtures")
+OL_WORK = json.load(open(os.path.join(FIX, "openlibrary_work_isbns.json")))
+STRATHMORE_RSS = open(os.path.join(FIX, "strathmore_search.rss")).read()
+STRATHMORE_ITEMS = json.load(open(os.path.join(FIX, "strathmore_items.json")))
 NOMINATIM_LIBS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "nominatim_libraries_nairobi.json")))
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import urlparse, parse_qs
@@ -30,6 +34,14 @@ class H(BaseHTTPRequestHandler):
         self.send_response(code); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(body)
     def do_GET(self):
         u = urlparse(self.path); q = {k: v[0] for k, v in parse_qs(u.query).items()}
+        if u.path == "/search.json" and (q.get("q") or "").startswith("key:"):
+            return self.send(200, OL_WORK)  # all ISBNs of the work (recorded)
+        if u.path == "/strathmore/cgi-bin/koha/opac-search.pl":
+            body = STRATHMORE_RSS.encode()
+            self.send_response(200); self.send_header("Content-Type", "text/xml"); self.end_headers(); self.wfile.write(body); return
+        m = re.match(r"^/strathmore/api/v1/public/biblios/(\d+)/items$", u.path)
+        if m:
+            return self.send(200, STRATHMORE_ITEMS.get(m.group(1), []))
         if u.path == "/search.json":
             text = (q.get("q") or "").lower()
             if q.get("isbn") == "9780385474542" or "fall apart" in text or "achebe" in text:

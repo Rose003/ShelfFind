@@ -121,7 +121,15 @@ with sync_playwright() as p:
     ok("C: real libraries found despite Nominatim 403 + Overpass 502 (fallbacks)", libs.count() >= 3, f"{libs.count()} libraries, nearest: {lib_name}")
     dists = [float(x) for x in page.locator(".lib-dist strong").all_inner_texts()]
     ok("C: sorted by distance, all ≤ 5 mi", dists == sorted(dists) and max(dists) <= 5, str(dists))
-    ok("C: availability Unknown (no catalogue)", page.locator(".lib-card .badge.unknown").count() == libs.count())
+    strath = page.locator(".lib-card", has_text="Strathmore University Library")
+    ok("C: live catalogue: Strathmore shows Available from its catalogue, with record link",
+       "Available · live catalogue" in strath.inner_text() and strath.locator("a:has-text('catalogue')").get_attribute("href").startswith("https://opac.library.strathmore.edu/cgi-bin/koha/opac-detail.pl?biblionumber="))
+    ok("C: no confirmation request offered where the catalogue answered", strath.locator("button:has-text('Request availability confirmation')").count() == 0)
+    knls = page.locator(".lib-card", has_text="Kenya National Library Services Headquaters")
+    ok("C: KNLS (search blocked) stays Unknown with the reason", knls.count() == 1 and "Unknown" in knls.inner_text() and "KNLS" in knls.inner_text())
+    ok("C: other libraries Unknown (no permitted catalogue)", page.locator(".lib-card .badge.unknown").count() == libs.count() - 1)
+    strath.scroll_into_view_if_needed()
+    strath.screenshot(path=f"{SHOTS}/07b_live_catalogue_card.png")
     ok("C: source links + map", libs.first.locator("a:has-text('OpenStreetMap')").count() == 1 and page.locator(".leaflet-container").is_visible())
     page.screenshot(path=f"{SHOTS}/07_libraries.png", full_page=True)
     page.fill("input[aria-label='Location']", "Lake Turkana")

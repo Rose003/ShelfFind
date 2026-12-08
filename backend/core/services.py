@@ -310,21 +310,17 @@ def find_libraries(lat: float, lon: float, radius_miles: float, simulate_failure
 
 
 # ---------- Catalogue availability ----------
-# Add an adapter here ONLY for a catalogue we are permitted to query (public API, terms allow it).
-# None were found for the libraries in scope, so every library returns Unknown.
-# Existence of a library is NEVER used to infer stock.
-PERMITTED_CATALOGUE_ADAPTERS: dict = {}
+# Only catalogues that publicly permit machine access are queried (see core/catalogues.py).
+# Existence of a library is NEVER used to infer stock; any failure degrades to Unknown.
 
 
 def catalogue_availability(library: dict, book_key: str) -> dict:
-    adapter = PERMITTED_CATALOGUE_ADAPTERS.get(library["osm_id"])
-    if adapter is None:
-        return {
-            "status": "Unknown",
-            "source": None,
-            "basis": "This library's catalogue isn't publicly available to check.",
-        }
+    from . import catalogues  # local import: catalogues imports this module
+
     try:
-        return adapter(library, book_key)
+        result = catalogues.check_availability(library, book_key)
     except Exception:  # noqa: BLE001 - a failed check must degrade to Unknown, not to a guess
-        return {"status": "Unknown", "source": None, "basis": "The catalogue check didn't respond."}
+        result = {"status": "Unknown", "source": None, "basis": "The library catalogue check didn't respond."}
+    if result is None:
+        return {"status": "Unknown", "source": None, "basis": "This library's catalogue isn't publicly available to check."}
+    return result

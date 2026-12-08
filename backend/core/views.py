@@ -1,5 +1,6 @@
 import logging
 import re
+from concurrent.futures import ThreadPoolExecutor
 
 from django.conf import settings
 from django.contrib.auth import get_user_model, login, logout
@@ -187,10 +188,15 @@ def libraries(request):
         }, status=status.HTTP_502_BAD_GATEWAY)
 
     extra = _availability_for(book_key, [l["osm_id"] for l in found], request.user)
-    for lib in found:
+    # Live catalogue checks only run for libraries inside the radius that belong to a permitted catalogue.
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        live = list(pool.map(lambda lib: services.catalogue_availability(lib, book_key), found))
+    for lib, catalogue in zip(found, live):
         info = extra.get(lib["osm_id"], {})
         approved = info.get("approved")
-        if approved:
+        if catalogue.get("source") == "catalogue":
+            lib["availability"] = catalogue          # live catalogue data is the most reliable source
+        elif approved:
             lib["availability"] = {
                 "status": approved.confirmed_availability,
                 "source": "contributor",
@@ -199,7 +205,7 @@ def libraries(request):
                 "confirmed_at": approved.updated_at,
             }
         else:
-            lib["availability"] = services.catalogue_availability(lib, book_key)
+            lib["availability"] = catalogue
         lib["my_pending_request"] = info.get("my_pending")
 
     return Response({"origin": origin, "radius_miles": radius, "libraries": found})

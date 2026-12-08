@@ -1,3 +1,4 @@
+import re
 import json
 import os
 from unittest import mock
@@ -290,3 +291,100 @@ class ProviderFallbackTests(TestCase):
         self.assertEqual(res.status_code, 502)
         self.assertIn("library directory", res.data["error"])
         self.assertNotIn("libraries", res.data)
+
+
+class CatalogueTests(TestCase):
+    """Live catalogue availability, driven by real responses recorded from Strathmore and Open Library (2026-12-09)."""
+
+    FIX = os.path.join(os.path.dirname(__file__), "fixtures")
+    STRATHMORE = {"osm_id": "way/105267066", "name": "Strathmore University Library", "latitude": -1.3097, "longitude": 36.8141}
+    KNLS_BURUBURU = {"osm_id": "node/5616466749", "name": "Kenya National Library Services-Buruburu", "latitude": -1.28, "longitude": 36.88}
+    BOOK_KEY = "/works/OL891786W"
+
+    def setUp(self):
+        cache.clear()
+        self.work = json.load(open(os.path.join(self.FIX, "openlibrary_work_isbns.json")))
+        self.rss = open(os.path.join(self.FIX, "strathmore_search.rss")).read()
+        self.items = json.load(open(os.path.join(self.FIX, "strathmore_items.json")))
+        self.calls = []
+
+    def _fake_get(self, items_override=None, catalogue_status=200):
+        items = {**self.items, **(items_override or {})}
+
+        def fake(url, params=None, **kw):
+            self.calls.append(url)
+            if "openlibrary" in url:
+                return fake_response(200, self.work)
+            if "opac-search.pl" in url:
+                r = fake_response(catalogue_status)
+                r.text = self.rss
+                return r
+            m = re.search(r"/public/biblios/(\d+)/items", url)
+            if m:
+                if catalogue_status != 200:
+                    return fake_response(catalogue_status)
+                return fake_response(200, items.get(m.group(1), []))
+            raise AssertionError(url)
+        return fake
+
+    def test_isbn10_to_13(self):
+        from . import catalogues
+        self.assertEqual(catalogues.isbn13("0385474547"), "9780385474542")
+        self.assertEqual(catalogues.isbn13("996646363-1"), "9789966463630")
+
+    def test_matching_uses_isbn_or_exact_title_and_author(self):
+        from . import catalogues
+        with mock.patch("core.catalogues.requests.get", side_effect=self._fake_get()), \
+             mock.patch("core.services.requests.get", side_effect=self._fake_get()):
+            cat, _ = catalogues.match_catalogue(self.STRATHMORE)
+            work = catalogues.open_library_work(self.BOOK_KEY)
+            ids = {r["biblio_id"] for r in catalogues.matching_records(catalogues.search_records(cat, work["title"]), work)}
+        self.assertEqual(ids, {171, 3450, 52659, 192979})  # not the critical study, the World Bank report, or the Iraq book
+
+    def test_live_available_at_strathmore(self):
+        with mock.patch("core.catalogues.requests.get", side_effect=self._fake_get()), \
+             mock.patch("core.services.requests.get", side_effect=self._fake_get()):
+            a = services.catalogue_availability(self.STRATHMORE, self.BOOK_KEY)
+        self.assertEqual((a["status"], a["source"]), ("Available", "catalogue"))
+        self.assertEqual(a["copies"]["available"], 2)
+        self.assertIn("live catalogue", a["basis"])
+        self.assertRegex(a["record_url"], r"opac-detail\.pl\?biblionumber=(3450|52659)$")
+
+    def test_all_copies_on_loan_is_unavailable(self):
+        on_loan = {k: [dict(v[0], checked_out_date="2026-12-01")] for k, v in self.items.items()}
+        with mock.patch("core.catalogues.requests.get", side_effect=self._fake_get(on_loan)), \
+             mock.patch("core.services.requests.get", side_effect=self._fake_get(on_loan)):
+            a = services.catalogue_availability(self.STRATHMORE, self.BOOK_KEY)
+        self.assertEqual(a["status"], "Unavailable")
+        self.assertIn("on loan", a["basis"])
+
+    def test_catalogue_down_is_unknown_not_a_guess(self):
+        with mock.patch("core.catalogues.requests.get", side_effect=self._fake_get(catalogue_status=503)), \
+             mock.patch("core.services.requests.get", side_effect=self._fake_get(catalogue_status=503)):
+            a = services.catalogue_availability(self.STRATHMORE, self.BOOK_KEY)
+        self.assertEqual(a["status"], "Unknown")
+        self.assertIn("didn't respond", a["basis"])
+
+    def test_knls_search_blocked_gives_reasoned_unknown_without_requests(self):
+        with mock.patch("core.catalogues.requests.get", side_effect=AssertionError("no call expected")), \
+             mock.patch("core.services.requests.get", side_effect=AssertionError("no call expected")):
+            a = services.catalogue_availability(self.KNLS_BURUBURU, self.BOOK_KEY)
+        self.assertEqual(a["status"], "Unknown")
+        self.assertIn("KNLS", a["basis"])
+
+    def test_library_without_catalogue_is_unknown(self):
+        a = services.catalogue_availability({"osm_id": "node/1", "name": "Westlands Community Library"}, self.BOOK_KEY)
+        self.assertEqual(a["status"], "Unknown")
+
+    @mock.patch("core.services.geocode", return_value=ORIGIN)
+    @mock.patch("core.services.requests.post")
+    def test_libraries_endpoint_shows_live_catalogue_status(self, post, _geo):
+        post.return_value = fake_response(json_data={"elements": [
+            {"type": "way", "id": 105267066, "center": {"lat": -1.3097, "lon": 36.8141}, "tags": {"name": "Strathmore University Library"}},
+            {"type": "node", "id": 1, "lat": -1.2900, "lon": 36.8220, "tags": {"name": "Near Library"}},
+        ]})
+        with mock.patch("core.catalogues.requests.get", side_effect=self._fake_get()), \
+             mock.patch("core.services.requests.get", side_effect=self._fake_get()):
+            libs = {l["name"]: l for l in client_as().get("/api/libraries", {"location": "Nairobi", "book_key": self.BOOK_KEY}).data["libraries"]}
+        self.assertEqual(libs["Strathmore University Library"]["availability"]["status"], "Available")
+        self.assertEqual(libs["Near Library"]["availability"]["status"], "Unknown")

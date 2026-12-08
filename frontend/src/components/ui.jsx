@@ -17,11 +17,22 @@ export function StatusBadge({ status }) {
   return <span className={`badge ${cls}`}>{status}</span>
 }
 
+const SOURCE_LABEL = { contributor: ' · contributor-reported', catalogue: ' · live catalogue' }
+
 export function AvailabilityBadge({ availability }) {
   const { status, source } = availability
-  if (status === 'Available') return <span className="badge ok">Available{source === 'contributor' && ' · contributor-reported'}</span>
-  if (status === 'Unavailable') return <span className="badge no">Unavailable{source === 'contributor' && ' · contributor-reported'}</span>
+  const suffix = SOURCE_LABEL[source] || ''
+  if (status === 'Available') return <span className="badge ok">{source === 'catalogue' && <span className="live-dot" aria-hidden="true" />}Available{suffix}</span>
+  if (status === 'Unavailable') return <span className="badge no">{source === 'catalogue' && <span className="live-dot" aria-hidden="true" />}Unavailable{suffix}</span>
   return <span className="badge unknown">Unknown</span>
+}
+
+export function timeAgo(iso) {
+  if (!iso) return ''
+  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000)
+  if (s < 60) return 'just now'
+  if (s < 3600) return `${Math.round(s / 60)} min ago`
+  return `${Math.round(s / 3600)} h ago`
 }
 
 export function DemoTag({ children = 'Demonstration data' }) {

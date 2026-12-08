@@ -3,7 +3,7 @@ import { api } from '../api.js'
 import { navigate } from '../lib/router.js'
 import { load, save } from '../lib/storage.js'
 import LibraryMap from '../components/LibraryMap.jsx'
-import { AvailabilityBadge, BookThumb, EmptyState, ErrorState, Spinner, formatDate, toast } from '../components/ui.jsx'
+import { AvailabilityBadge, BookThumb, EmptyState, ErrorState, Spinner, formatDate, timeAgo, toast } from '../components/ui.jsx'
 
 function RequestSubmitted({ request, onClose }) {
   const ref = useRef(null)
@@ -173,6 +173,12 @@ export default function FindLibraries({ book, user, outage, requestSignIn }) {
                         <h3>{lib.name}</h3>
                         <p className="muted small">{lib.address || 'Address not listed'}</p>
                         <div className="avail"><AvailabilityBadge availability={a} /><span className="muted small">{a.basis}</span></div>
+                        {a.source === 'catalogue' && (
+                          <p className="small catalogue-line">
+                            Checked {timeAgo(a.checked_at)} ·{' '}
+                            <a href={a.record_url} target="_blank" rel="noreferrer">View in {a.catalogue_name} catalogue ↗</a>
+                          </p>
+                        )}
                         <div className="lib-actions">
                           <a href={lib.source_url} target="_blank" rel="noreferrer" className="small">View on OpenStreetMap ↗</a>
                           {unknown && lib.my_pending_request && (

@@ -17,10 +17,28 @@ Find a book by title or from a photo of its cover, see libraries within 5 miles,
 | Geocoding | **Nominatim** (OpenStreetMap) → **Open-Meteo** if Nominatim fails (optional **Geoapify** first, if a key is set) | **Live.** |
 | Libraries | **Overpass API**, `amenity=library` (each configured server in turn) → **Nominatim** area search if Overpass is busy (optional **Geoapify** first, if a key is set) | **Live.** All OpenStreetMap data. Haversine distance, strictly filtered to ≤ 5.00 miles, duplicates merged, sorted by distance. Provider errors are logged to the server console. |
 | Map | Esri basemaps via Leaflet ("Light" default, "Streets" switch) | **Live.** No key needed. OpenStreetMap's volunteer tile servers and CARTO both serve "blocked" / "API key required" images to apps like this, so they aren't used. |
-| Catalogue availability | No permitted public catalogue API was found for libraries in scope | Shows **Unknown**. The `PERMITTED_CATALOGUE_ADAPTERS` hook in `core/services.py` takes a per-library adapter if one becomes available. A library existing never implies stock. |
+| Catalogue availability | **Live from library catalogues that publicly permit machine access** (Koha public REST API + OpenSearch feed): see below | **Live** for Strathmore University Library. Everything else is **Unknown**, with the reason shown. |
 | Contributor evidence | Contributor form | **Demonstration data.** Stored with `is_demo_evidence=true` and labelled "Demonstration data" everywhere it appears. |
 | Accounts | Seeded demonstration accounts (no passwords) | **Demonstration.** Real Django sessions with CSRF protection; roles are enforced on the server. |
 | Outage simulation | Account menu → "Simulate a data-source outage" | **Demonstration control.** Sends the real request to an invalid endpoint so the genuine error path runs. Disable with `ALLOW_OUTAGE_SIMULATION=0`. |
+
+### Live catalogue checks
+For each library within 5 miles that belongs to a configured catalogue (`backend/core/catalogues.py`), the server:
+1. gets every ISBN of the selected work from Open Library;
+2. finds the library's records through its **OpenSearch/RSS search feed**, matching on ISBN, or on exact title plus author surname;
+3. reads **live copy status** from Koha's **public REST API** (`/api/v1/public/biblios/{id}/items`): on loan, reference only, lost or withdrawn, and which branch holds each copy;
+4. reports **Available** (N of M copies on the shelf), **Unavailable** (all on loan, reference only, or held at other branches), or **Unknown** (no matching record, or the catalogue didn't respond), with a link to the record.
+
+Status is cached for 5 minutes, record lookups for 6 hours. A live catalogue answer takes priority over contributor reports, and the "Request availability confirmation" button only appears where availability is Unknown.
+
+| Library (OpenStreetMap) | Catalogue | Status (checked 2026-12-09) |
+|---|---|---|
+| Strathmore University Library | opac.library.strathmore.edu (Koha) | Public API and search feed open, no robots restrictions → **live** |
+| KNLS Buru Buru Library, KNLS Headquarters | librarycatalog.knls.ac.ke:8011 (Koha 23.05) | Public API open, but catalogue search refuses all requests (HTTP 403, including from a normal browser) → **Unknown**, with that reason |
+| Others (McMillan, Jomo Kenyatta Memorial, community libraries…) | No public catalogue found | **Unknown** |
+| WorldCat (OCLC) | Holdings by location | API limited to OCLC member institutions → not used |
+
+Adding another Koha library is a config entry: base URL, branch codes, and which OpenStreetMap feature it is.
 
 **Availability rules:** **Available** or **Unavailable** is shown only when a reviewer has approved a contributor report, and it's always labelled *contributor-reported*. Pending and rejected reports never change what the public sees.
 
@@ -50,8 +68,8 @@ For frontend development with hot reload (optional): `cd frontend && npm install
 
 ## Tests
 
-- **Unit/API tests (20):** `cd backend && python manage.py test core`. They cover parsing and the 5-record limit, API failure and timeout, the distance filter, Unknown by default, server-side role checks, CSRF, input validation, duplicate protection, the approve transaction, rejection keeping the request Pending, and notifications going only to the requester.
-- **End-to-end (44 checks, scenarios A–H in a real browser):** `e2e/run_e2e.sh`. Needs `pip install playwright pillow && playwright install chromium`. It runs the real app against stand-in versions of the three external services (with the real Open Library response recorded on 2026-12-08), so it works offline. Screenshots are saved to `e2e/screenshots/`.
+- **Unit/API tests (28):** `cd backend && python manage.py test core`. They cover parsing and the 5-record limit, API failure and timeout, the distance filter, Unknown by default, server-side role checks, CSRF, input validation, duplicate protection, the approve transaction, rejection keeping the request Pending, and notifications going only to the requester.
+- **End-to-end (47 checks, scenarios A–H in a real browser):** `e2e/run_e2e.sh`. Needs `pip install playwright pillow && playwright install chromium`. It runs the real app against stand-in versions of the three external services (with the real Open Library response recorded on 2026-12-08), so it works offline. Screenshots are saved to `e2e/screenshots/`.
 
 ## Deploy (Render)
 
@@ -96,7 +114,7 @@ e2e/       Browser end-to-end suite + stand-in external services
 ```
 
 ## Known limitations
-- **No catalogue availability:** see above. Unknown is the honest default.
+- **Catalogue coverage is limited** to libraries whose catalogues permit automated access (currently Strathmore). Unknown is the honest default everywhere else.
 - **OCR on stylised covers can misread:** the editable title, the "other text found" chips and the ISBN barcode route cover this.
 - **Corporate networks** must allow `covers.openlibrary.org` and `archive.org` for cover images (pages still work without them; placeholders show).
 - **OpenStreetMap coverage varies:** some libraries have no address recorded ("Address not listed"), and some may be missing entirely.

@@ -1,0 +1,38 @@
+{
+ "52659": [
+  {
+   "acquisition_date": "2010-10-19",
+   "biblio_id": 52659,
+   "callnumber": "PR9387.9.A3T5 1994",
+   "checked_out_date": null,
+   "damaged_status": 0,
+   "effective_not_for_loan_status": 0,
+   "holding_library_id": "SUL",
+   "home_library_id": "SUL",
+   "item_id": 90639,
+   "location": "GEN",
+   "lost_status": 0,
+   "not_for_loan_status": 0,
+   "restricted_status": null,
+   "withdrawn": 0
+  }
+ ],
+ "3450": [
+  {
+   "acquisition_date": "2006-06-26",
+   "biblio_id": 3450,
+   "callnumber": "PR9387.9 A34 1995",
+   "checked_out_date": null,
+   "damaged_status": 0,
+   "effective_not_for_loan_status": 0,
+   "holding_library_id": "SUL",
+   "home_library_id": "SUL",
+   "item_id": 4922,
+   "location": "GEN",
+   "lost_status": 0,
+   "not_for_loan_status": 0,
+   "restricted_status": null,
+   "withdrawn": 0
+  }
+ ]
+}
