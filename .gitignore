@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+backend/db.sqlite3
+backend/staticfiles/
+frontend/node_modules/
+.env
+.venv/
+# backend/frontend_dist/ is intentionally committed as a fallback build
+frontend/public/ocr/
+e2e/screenshots/
+e2e/e2e.sqlite3

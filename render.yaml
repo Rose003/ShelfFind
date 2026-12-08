@@ -1,0 +1,29 @@
+# One-click deploy: Render dashboard -> New -> Blueprint -> select this repo.
+services:
+  - type: web
+    name: shelffinder
+    runtime: python
+    plan: free
+    buildCommand: ./build.sh
+    startCommand: cd backend && gunicorn config.wsgi --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 90 --access-logfile -
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: CONTACT_EMAIL
+        sync: false          # Render asks for it on first deploy: your real email (sent to OpenStreetMap services)
+      - key: GEOAPIFY_API_KEY
+        sync: false          # optional: leave blank, or paste a free geoapify.com key for an extra map-data provider
+      - key: ALLOW_OUTAGE_SIMULATION
+        value: "1"           # demo control in the account menu; set "0" to hide
+      - key: DATABASE_URL
+        fromDatabase:
+          name: shelffinder-db
+          property: connectionString
+
+databases:
+  - name: shelffinder-db
+    plan: free

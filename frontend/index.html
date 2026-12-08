@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ShelfFinder · Find a book, then find it nearby</title>
+    <meta name="description" content="Search for a book by title or cover photo, see libraries within 5 miles, and ask for availability to be checked." />
+    <meta name="theme-color" content="#c8323c" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c8323c'/%3E%3Cpath d='M8 9.5C8 8.7 8.7 8 9.5 8H15v16H9.5A1.5 1.5 0 0 1 8 22.5zM24 9.5c0-.8-.7-1.5-1.5-1.5H17v16h5.5c.8 0 1.5-.7 1.5-1.5z' fill='%23fff'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>This app needs JavaScript enabled.</noscript>
+    <script>
+      // If the app's code can't load at all (blocked, wrong file type, very old browser), say so instead of a blank page.
+      window.setTimeout(function () {
+        var root = document.getElementById('root');
+        if (root && !root.hasChildNodes()) {
+          root.innerHTML = '<div style="max-width:640px;margin:80px auto;padding:20px;font-family:system-ui,sans-serif">' +
+            '<h1 style="font-family:Georgia,serif">The app didn\'t load</h1>' +
+            '<p>Its script was blocked or failed to start. Press F12, open the <b>Console</b> tab and copy the red error. ' +
+            'Try Ctrl+F5, an up-to-date Chrome or Edge, and make sure the address is http://127.0.0.1:8000 (not a file).</p></div>';
+        }
+      }, 6000);
+    </script>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
