@@ -127,3 +127,39 @@ class NotificationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Notification
         fields = ["id", "request_reference", "message", "is_read", "created_at"]
+
+
+class SignupInput(serializers.Serializer):
+    name = serializers.CharField(min_length=2, max_length=120, trim_whitespace=True)
+    email = serializers.EmailField(max_length=254)
+    password = serializers.CharField(min_length=8, max_length=128, write_only=True, trim_whitespace=False)
+    role = serializers.ChoiceField(choices=["requester", "contributor", "reviewer"])
+    access_code = serializers.CharField(required=False, allow_blank=True, max_length=200)
+
+    def validate_email(self, v):
+        from django.contrib.auth import get_user_model
+        v = v.strip().lower()
+        if get_user_model().objects.filter(username__iexact=v).exists():
+            raise serializers.ValidationError("An account with this email already exists. Sign in instead.")
+        return v
+
+    def validate(self, attrs):
+        import hmac
+        from django.conf import settings
+        from django.contrib.auth.password_validation import validate_password
+        from django.core.exceptions import ValidationError as DjangoValidationError
+        from django.contrib.auth import get_user_model
+
+        if attrs["role"] == "reviewer":
+            code = settings.REVIEWER_ACCESS_CODE
+            given = (attrs.get("access_code") or "").strip()
+            if not code:
+                raise serializers.ValidationError({"access_code": "Reviewer sign-up isn't enabled on this site."})
+            if not hmac.compare_digest(given.encode(), code.encode()):
+                raise serializers.ValidationError({"access_code": "That reviewer access code isn't valid."})
+        probe = get_user_model()(username=attrs["email"], email=attrs["email"], first_name=attrs["name"])
+        try:
+            validate_password(attrs["password"], user=probe)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError({"password": list(exc.messages)})
+        return attrs

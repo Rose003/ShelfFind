@@ -3,7 +3,7 @@ import re
 from concurrent.futures import ThreadPoolExecutor
 
 from django.conf import settings
-from django.contrib.auth import get_user_model, login, logout
+from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.db import IntegrityError, transaction
 from django.db.models import Prefetch
 from django.http import HttpResponse
@@ -13,16 +13,17 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import status
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
+from rest_framework.throttling import SimpleRateThrottle
 
 from . import services
 from .models import AvailabilityRequest, Book, Contribution, Library, Notification, Profile
 from .permissions import IsContributor, IsReviewer, IsSignedIn, role_of
 from .serializers import (
     AvailabilityRequestSerializer, ContributionInput, CreateRequestInput, NotificationSerializer,
-    ReviewQueueSerializer, display_name,
+    ReviewQueueSerializer, SignupInput, display_name,
 )
 
 User = get_user_model()
@@ -77,32 +78,56 @@ def health(request):
         return Response({"status": "database unavailable"}, status=503)
 
 
-# ---------- demonstration sign-in ----------
+# ---------- accounts: sign up / sign in ----------
+
+class AuthRateThrottle(SimpleRateThrottle):
+    """Limits sign-up/sign-in attempts per client IP (rate: REST_FRAMEWORK DEFAULT_THROTTLE_RATES['auth'])."""
+
+    scope = "auth"
+
+    def get_cache_key(self, request, view):
+        return self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}
+
 
 @api_view(["GET"])
 @ensure_csrf_cookie
 def me(request):
-    return Response({"user": _user_payload(request.user), "outage_simulation_available": settings.ALLOW_OUTAGE_SIMULATION})
-
-
-@api_view(["GET"])
-def demo_accounts(request):
-    users = User.objects.filter(profile__is_demo=True).select_related("profile").order_by("profile__role", "first_name")
-    return Response([{"username": u.username, "name": display_name(u), "role": u.profile.role,
-                      "role_label": u.profile.get_role_display()} for u in users])
+    return Response({
+        "user": _user_payload(request.user),
+        "outage_simulation_available": settings.ALLOW_OUTAGE_SIMULATION,
+        "reviewer_signup_enabled": bool(settings.REVIEWER_ACCESS_CODE),
+    })
 
 
 @api_view(["POST"])
-def demo_login(request):
-    user = User.objects.filter(username=request.data.get("username"), profile__is_demo=True, is_active=True).first()
-    if user is None:
-        return Response({"error": "Unknown demonstration account."}, status=400)
+@throttle_classes([AuthRateThrottle])
+def signup(request):
+    data = SignupInput(data=request.data)
+    data.is_valid(raise_exception=True)
+    v = data.validated_data
+    first, _, last = v["name"].partition(" ")
+    with transaction.atomic():
+        user = User.objects.create_user(username=v["email"], email=v["email"], password=v["password"],
+                                        first_name=first[:150], last_name=last[:150])
+        Profile.objects.create(user=user, role=v["role"], is_demo=False)
+    login(request, user)
+    return Response({"user": _user_payload(user)}, status=201)
+
+
+@api_view(["POST"])
+@throttle_classes([AuthRateThrottle])
+def signin(request):
+    email = (request.data.get("email") or "").strip().lower()
+    password = request.data.get("password") or ""
+    user = authenticate(request, username=email, password=password) if email and password else None
+    if user is None or not hasattr(user, "profile"):
+        return Response({"error": "That email and password don't match an account."}, status=400)
     login(request, user)
     return Response({"user": _user_payload(user)})
 
 
 @api_view(["POST"])
-def demo_logout(request):
+def signout(request):
     logout(request)
     return Response({"user": None})
 

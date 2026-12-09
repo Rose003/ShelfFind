@@ -5,70 +5,57 @@ import { toast } from './ui.jsx'
 
 const ROLE_LABEL = { requester: 'Reader', contributor: 'Contributor', reviewer: 'Reviewer' }
 
-function AccountMenu({ user, onUserChange, outage, setOutage, outageAvailable, openSignal }) {
+function AccountMenu({ user, onUserChange, outage, setOutage, outageAvailable }) {
   const [open, setOpen] = useState(false)
-  const [accounts, setAccounts] = useState([])
   const ref = useRef(null)
 
-  useEffect(() => { if (openSignal) setOpen(true) }, [openSignal])
   useEffect(() => {
-    if (open && !accounts.length) api.demoAccounts().then(setAccounts).catch(() => {})
     const close = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false)
     document.addEventListener('mousedown', close)
     return () => document.removeEventListener('mousedown', close)
-  }, [open, accounts.length])
+  }, [])
 
-  const switchTo = async (username) => {
-    try {
-      const { user: u } = await api.login(username)
-      onUserChange(u)
-      setOpen(false)
-      toast(`Signed in as ${u.name} (${ROLE_LABEL[u.role]})`)
-    } catch (e) { toast(e.message, 'err') }
-  }
   const signOut = async () => {
-    await api.logout().catch(() => {})
+    await api.signout().catch(() => {})
     onUserChange(null)
     setOpen(false)
+    toast('Signed out')
     navigate('/')
+  }
+
+  if (!user) {
+    return (
+      <div className="account">
+        <a href="#/signin" className="account-btn signin-link">Sign in</a>
+        <a href="#/signup" className="button-like small-btn signup-link">Sign up</a>
+      </div>
+    )
   }
 
   return (
     <div className="account" ref={ref}>
       <button type="button" className="account-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <span className="avatar" aria-hidden="true">{user ? user.name[0] : '?'}</span>
+        <span className="avatar" aria-hidden="true">{user.name[0]}</span>
         <span className="account-text">
-          <span>{user ? user.name : 'Sign in'}</span>
-          <small>{user ? ROLE_LABEL[user.role] : 'Demo accounts'}</small>
+          <span>{user.name}</span>
+          <small>{ROLE_LABEL[user.role]}</small>
         </span>
       </button>
       {open && (
         <div className="account-menu" role="menu">
-          <p className="menu-label">Demonstration accounts</p>
-          <p className="muted small menu-note">No password needed. Each account has a different role.</p>
-          {accounts.map((a) => (
-            <button type="button" role="menuitemradio" aria-checked={user?.username === a.username} key={a.username}
-              className={`menu-item ${user?.username === a.username ? 'current' : ''}`} onClick={() => switchTo(a.username)}>
-              <span>{a.name}</span><small>{a.role_label}</small>
-            </button>
-          ))}
-          {user && <button type="button" className="menu-item" onClick={signOut}><span>Sign out</span></button>}
-          {outageAvailable && (
-            <>
-              <p className="menu-label">Demo controls</p>
-              <label className="menu-toggle">
-                <input type="checkbox" checked={outage} onChange={(e) => setOutage(e.target.checked)} />
-                Simulate a data-source outage
-              </label>
-            </>
-          )}
+          <div className="menu-who">
+            <strong>{user.name}</strong>
+            <span className="muted small">{user.username}</span>
+            <span className="badge unknown">{ROLE_LABEL[user.role]}</span>
+          </div>
+          <button type="button" className="menu-item" role="menuitem" onClick={signOut}><span>Sign out</span></button>
         </div>
       )}
     </div>
   )
 }
 
-export default function Navbar({ route, user, onUserChange, outage, setOutage, outageAvailable, signInSignal }) {
+export default function Navbar({ route, user, onUserChange, outage, setOutage, outageAvailable }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const role = user?.role
   const links = [
@@ -101,8 +88,7 @@ export default function Navbar({ route, user, onUserChange, outage, setOutage, o
             {user.unread_notifications > 0 && <span className="count">{user.unread_notifications}</span>}
           </a>
         )}
-        <AccountMenu user={user} onUserChange={onUserChange} outage={outage} setOutage={setOutage}
-          outageAvailable={outageAvailable} openSignal={signInSignal} />
+        <AccountMenu user={user} onUserChange={onUserChange} outage={outage} setOutage={setOutage} outageAvailable={outageAvailable} />
       </div>
     </nav>
   )

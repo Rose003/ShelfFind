@@ -95,7 +95,7 @@ export default function CoverReader({ mode, file, onClose, onSearch, onIsbn }) {
       <div className="cr-body">
         {mode === 'camera' ? (
           <CameraScanner
-            onText={(t) => { if (edited.current) return; setTitle(t); setPhase('done'); setMessage('Text detected. Check it and correct anything that looks wrong.') }}
+            onText={(t, alts = []) => { if (edited.current) return; setTitle(t); setAlternatives(alts); setPhase('done'); setMessage('We read the cover. Check the title and correct anything that looks wrong.') }}
             onIsbn={onIsbn}
             onClose={onClose}
           />

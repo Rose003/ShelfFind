@@ -41,9 +41,9 @@ const post = (path, body) => request(path, { method: 'POST', body: body ?? {} })
 
 export const api = {
   me: () => request('/api/auth/me'),
-  demoAccounts: () => request('/api/auth/demo-accounts'),
-  login: (username) => post('/api/auth/login', { username }),
-  logout: () => post('/api/auth/logout'),
+  signup: (body) => post('/api/auth/signup', body),
+  signin: (email, password) => post('/api/auth/signin', { email, password }),
+  signout: () => post('/api/auth/signout'),
 
   searchBooks: (params, signal) => request('/api/books', { params, signal }),
   libraries: (params, signal) => request('/api/libraries', { params, signal }),

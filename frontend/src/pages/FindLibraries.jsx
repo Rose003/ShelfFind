@@ -62,6 +62,12 @@ export default function FindLibraries({ book, user, outage, requestSignIn }) {
     return () => clearTimeout(t)
   }, [state.loading])
 
+  // Coming back to the page (e.g. after signing in): show the last search again instead of an empty page.
+  useEffect(() => {
+    const loc = load('lastLocation', '')
+    if (book && loc && !params) run({ location: loc })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
   // Re-run the last search when the book, account or outage setting changes.
   useEffect(() => { if (params) run(params) }, [book?.key, user?.username, outage]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -85,7 +91,7 @@ export default function FindLibraries({ book, user, outage, requestSignIn }) {
 
   const requestConfirmation = async (lib) => {
     if (!user) {
-      toast('Choose a demo account to request a confirmation.', 'info')
+      toast('Sign in or create an account to request a confirmation.', 'info')
       return requestSignIn()
     }
     setSubmitting(lib.osm_id)

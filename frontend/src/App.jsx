@@ -12,6 +12,8 @@ import Notifications from './pages/Notifications.jsx'
 import Contribute from './pages/Contribute.jsx'
 import Review from './pages/Review.jsx'
 import RoleGate from './pages/RoleGate.jsx'
+import Auth from './pages/Auth.jsx'
+import { navigate } from './lib/router.js'
 
 export default function App() {
   const route = useRoute()
@@ -20,15 +22,20 @@ export default function App() {
   const [outageAvailable, setOutageAvailable] = useState(false)
   const [outage, setOutageState] = useState(() => load('outage', false))
   const [book, setBookState] = useState(() => load('selectedBook'))
-  const [signInSignal, setSignInSignal] = useState(0)
+  const [reviewerSignupEnabled, setReviewerSignupEnabled] = useState(false)
 
   const setOutage = (v) => { setOutageState(v); save('outage', v || null) }
   const setBook = (b) => { setBookState(b); save('selectedBook', b) }
-  const requestSignIn = () => setSignInSignal((n) => n + 1)
+  // Remember where the person was, send them to sign in, and bring them back afterwards.
+  const requestSignIn = () => {
+    save('returnTo', window.location.hash.replace(/^#/, '') || '/')
+    navigate('/signin')
+  }
 
   const refreshUser = useCallback(() => api.me().then((d) => {
     setUser(d.user)
     setOutageAvailable(d.outage_simulation_available)
+    setReviewerSignupEnabled(d.reviewer_signup_enabled)
   }).catch(() => {}).finally(() => setReady(true)), [])
 
   useEffect(() => { refreshUser() }, [refreshUser])
@@ -43,7 +50,9 @@ export default function App() {
   const [section, param] = route.parts
 
   let page
-  if (!section) page = <Discover {...shared} book={book} setBook={setBook} />
+  const authPage = (m) => <Auth mode={m} user={user} onUserChange={(u) => { setUser(u); refreshUser() }} reviewerSignupEnabled={reviewerSignupEnabled} />
+  if (section === 'signin' || section === 'signup') page = authPage(section)
+  else if (!section) page = <Discover {...shared} book={book} setBook={setBook} />
   else if (section === 'libraries') page = <FindLibraries {...shared} book={book} />
   else if (section === 'requests' && param) page = <RoleGate user={user} ready={ready} roles={['requester', 'contributor', 'reviewer']} requestSignIn={requestSignIn}><RequestDetail key={param} {...shared} reference={param} /></RoleGate>
   else if (section === 'requests') page = <RoleGate user={user} ready={ready} roles={['requester', 'contributor', 'reviewer']} requestSignIn={requestSignIn}><MyRequests {...shared} /></RoleGate>
@@ -55,13 +64,14 @@ export default function App() {
   return (
     <>
       <div className="topstrip">
-        <span>Free to use · Snap a book cover or type a title, then find it at a library near you.</span>
+        <span className="ts-long">Free to use · Snap a book cover or type a title, then find it at a library near you.</span>
+        <span className="ts-short">Snap a cover or type a title · find it nearby</span>
         <a href="#/" className="topstrip-link">Start searching →</a>
       </div>
       <Navbar route={route} user={user} onUserChange={(u) => { setUser(u); refreshUser() }} outage={outage}
-        setOutage={setOutage} outageAvailable={outageAvailable} signInSignal={signInSignal} />
+        setOutage={setOutage} outageAvailable={outageAvailable} />
       {outage && outageAvailable && (
-        <div className="sim-banner" role="status">Demo: data-source outage simulation is on. Turn it off in the account menu.</div>
+        <div className="sim-banner" role="status">Demo: data-source outage simulation is on. Turn it off at the bottom of the page.</div>
       )}
       <main>{page}</main>
       <footer className="site-footer">
@@ -92,6 +102,12 @@ export default function App() {
         </div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} ShelfFinder</span>
+          {outageAvailable && (
+            <label className="demo-switch" title="For demonstrations: makes book and library lookups fail so the error handling can be seen">
+              <input type="checkbox" checked={outage} onChange={(e) => setOutage(e.target.checked)} />
+              Demo: simulate a data-source outage
+            </label>
+          )}
           <span className="credits">
             Book data: <a href="https://openlibrary.org" target="_blank" rel="noreferrer">Open Library</a> ·
             Map data: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a> ·

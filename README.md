@@ -19,8 +19,8 @@ Find a book by title or from a photo of its cover, see libraries within 5 miles,
 | Map | Esri basemaps via Leaflet ("Light" default, "Streets" switch) | **Live.** No key needed. OpenStreetMap's volunteer tile servers and CARTO both serve "blocked" / "API key required" images to apps like this, so they aren't used. |
 | Catalogue availability | **Live from library catalogues that publicly permit machine access** (Koha public REST API + OpenSearch feed): see below | **Live** for Strathmore University Library. Everything else is **Unknown**, with the reason shown. |
 | Contributor evidence | Contributor form | **Demonstration data.** Stored with `is_demo_evidence=true` and labelled "Demonstration data" everywhere it appears. |
-| Accounts | Seeded demonstration accounts (no passwords) | **Demonstration.** Real Django sessions with CSRF protection; roles are enforced on the server. |
-| Outage simulation | Account menu → "Simulate a data-source outage" | **Demonstration control.** Sends the real request to an invalid endpoint so the genuine error path runs. Disable with `ALLOW_OUTAGE_SIMULATION=0`. |
+| Accounts | Email + password sign-up and sign-in | **Real.** Hashed passwords (Django PBKDF2), password-strength rules, rate-limited sign-in, session cookies with CSRF protection; roles enforced on the server. |
+| Outage simulation | Footer → "Demo: simulate a data-source outage" | **Demonstration control.** Sends the real request to an invalid endpoint so the genuine error path runs. Disable with `ALLOW_OUTAGE_SIMULATION=0`. |
 
 ### Live catalogue checks
 For each library within 5 miles that belongs to a configured catalogue (`backend/core/catalogues.py`), the server:
@@ -42,14 +42,16 @@ Adding another Koha library is a config entry: base URL, branch codes, and which
 
 **Availability rules:** **Available** or **Unavailable** is shown only when a reviewer has approved a contributor report, and it's always labelled *contributor-reported*. Pending and rejected reports never change what the public sees.
 
-### Demonstration accounts
-Open the account button (top right) and pick one:
+### Accounts and roles
+Create an account with **Sign up** (top right): name, email, password, and a role.
 
-| Account | Role | Can |
+| Role | Who can choose it | Can |
 |---|---|---|
-| Amina Wanjiru, Brian Otieno | Reader | Search, request confirmations, see My Requests and Notifications |
-| Joy Achieng | Contributor | Everything a reader can, plus **Contribute** (report availability on open requests) |
-| Daniel Kiprop | Reviewer | Everything a reader can, plus **Review** (approve or reject reports) |
+| Reader | Anyone | Search, request availability checks, see My Requests and Notifications |
+| Contributor | Anyone | Everything a reader can, plus **Contribute** (report availability on open requests). Reports are reviewed before anyone sees them. |
+| Reviewer | Only with the **reviewer access code** | Everything a reader can, plus **Review** (approve or reject reports) |
+
+The reviewer code is the `REVIEWER_ACCESS_CODE` setting. On Render it's generated for you: open the **shelffinder** service, then **Environment**. Locally it defaults to `local-reviewer-code`. Admins can also change anyone's role in `/admin`.
 
 ## Run locally
 
@@ -68,8 +70,8 @@ For frontend development with hot reload (optional): `cd frontend && npm install
 
 ## Tests
 
-- **Unit/API tests (28):** `cd backend && python manage.py test core`. They cover parsing and the 5-record limit, API failure and timeout, the distance filter, Unknown by default, server-side role checks, CSRF, input validation, duplicate protection, the approve transaction, rejection keeping the request Pending, and notifications going only to the requester.
-- **End-to-end (47 checks, scenarios A–H in a real browser):** `e2e/run_e2e.sh`. Needs `pip install playwright pillow && playwright install chromium`. It runs the real app against stand-in versions of the three external services (with the real Open Library response recorded on 2026-12-08), so it works offline. Screenshots are saved to `e2e/screenshots/`.
+- **Unit/API tests (35):** `cd backend && python manage.py test core`. They cover parsing and the 5-record limit, API failure and timeout, the distance filter, Unknown by default, server-side role checks, CSRF, input validation, duplicate protection, the approve transaction, rejection keeping the request Pending, and notifications going only to the requester.
+- **End-to-end (49 checks, scenarios A–H in a real browser):** `e2e/run_e2e.sh`. Needs `pip install playwright pillow && playwright install chromium`. It runs the real app against stand-in versions of the three external services (with the real Open Library response recorded on 2026-12-08), so it works offline. Screenshots are saved to `e2e/screenshots/`.
 
 ## Deploy (Render)
 
@@ -97,13 +99,13 @@ Free-tier notes: the service sleeps after inactivity (the first visit takes abou
 
 ## Demonstration script
 1. **Search (A):** type *Things Fall Apart*. Results appear live; the first shows Chinua Achebe, 1958, with an Open Library link. Click a cover for details.
-2. **Cover photo (B):** Upload → a preview appears → the detected title is shown in an editable field → correct it if needed → **Search this title**. Try **Replace photo** with a blank image to see the "couldn't read any text" message.
-3. **Failure handling (H):** account menu → *Simulate a data-source outage* → search → clear error and **Try again** button, no results shown. Turn it off and retry. Search nonsense to see the no-results state.
+2. **Cover photo (B):** Upload, or tap **Scan** and point the camera at the whole cover (front or back). A preview appears → the detected title is shown in an editable field → correct it if needed → **Search this title**. Try **Replace photo** with a blank image to see the "couldn't read any text" message.
+3. **Failure handling (H):** footer → *Demo: simulate a data-source outage* → search → clear error and **Try again** button, no results shown. Turn it off and retry. Search nonsense to see the no-results state.
 4. **Libraries (C):** **Find nearby** → enter *Westlands, Nairobi* → list and map, each library **Unknown**. Try a remote place to see "No libraries within 5 miles".
-5. **Request (D):** sign in as **Amina** → **Request availability confirmation** → confirmation with request ID and **Pending** → it appears under **My Requests**.
-6. **Contribute (E):** switch to **Joy** → **Contribute** → *Report availability* → "Use sample demonstration evidence" → submit. Readers still see Unknown.
-7. **Review (F/H):** switch to **Daniel** → **Review** → **Reject** one report (the request stays Pending, no notification). Have Joy report again, then **Approve**.
-8. **Notification (G):** switch to **Amina** → the bell shows 1 → open it → **View request** → Approved, "Reported available · contributor-reported". The library list now shows the same.
+5. **Request (D):** sign up as a Reader → **Request availability confirmation** → confirmation with request ID and **Pending** → it appears under **My Requests**.
+6. **Contribute (E):** sign out, then sign up as a Contributor → **Contribute** → *Report availability* → "Use sample demonstration evidence" → submit. Readers still see Unknown.
+7. **Review (F/H):** sign up as a Reviewer (with the access code) → **Review** → **Reject** one report (the request stays Pending, no notification). Have the contributor report again, then **Approve**.
+8. **Notification (G):** sign back in as the Reader → the bell shows 1 → open it → **View request** → Approved, "Reported available · contributor-reported". The library list now shows the same.
 
 ## Project layout
 ```
@@ -119,5 +121,5 @@ e2e/       Browser end-to-end suite + stand-in external services
 - **Corporate networks** must allow `covers.openlibrary.org` and `archive.org` for cover images (pages still work without them; placeholders show).
 - **OpenStreetMap coverage varies:** some libraries have no address recorded ("Address not listed"), and some may be missing entirely.
 - **Public OpenStreetMap servers are shared:** Overpass is often at capacity, which is why there are fallbacks. Nominatim allows about 1 request/second, and the app spaces its calls accordingly. Results are cached (geocoding 1 h, libraries 1 h, books 10 min) to stay well within limits.
-- **Demo sign-in has no passwords:** fine for a demonstration only. Production would use real authentication; the role checks on the server stay the same.
+- **No email verification or password reset yet:** accounts work straight away. A production version would add both.
 - **Notifications poll** every 15 s rather than using WebSockets.

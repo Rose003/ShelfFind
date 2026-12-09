@@ -40,10 +40,33 @@ def fake_response(status_code=200, json_data=None):
     return r
 
 
+TEST_USERS = {  # username: (first, last, role)
+    "amina": ("Amina", "Wanjiru", "requester"),
+    "brian": ("Brian", "Otieno", "requester"),
+    "joy": ("Joy", "Achieng", "contributor"),
+    "daniel": ("Daniel", "Kiprop", "reviewer"),
+}
+TEST_PASSWORD = "Shelf-finder-2026!"
+
+
+def make_user(username):
+    from django.contrib.auth.models import User
+    from .models import Profile
+    first, last, role = TEST_USERS[username]
+    email = f"{username}@example.com"
+    user = User.objects.filter(username=email).first()
+    if user is None:
+        user = User.objects.create_user(username=email, email=email, password=TEST_PASSWORD, first_name=first, last_name=last)
+        Profile.objects.create(user=user, role=role, is_demo=False)
+    return user
+
+
 def client_as(username=None):
     c = APIClient()
     if username:
-        assert c.post("/api/auth/login", {"username": username}, format="json").status_code == 200
+        make_user(username)
+        res = c.post("/api/auth/signin", {"email": f"{username}@example.com", "password": TEST_PASSWORD}, format="json")
+        assert res.status_code == 200, res.data
     return c
 
 
@@ -129,10 +152,12 @@ class AccessControlTests(TestCase):
         self.assertEqual(client_as().post("/api/requests", {"book": BOOK, "library": LIBRARY}, format="json").status_code, 403)
 
     def test_csrf_enforced_on_session_writes(self):
+        make_user("amina")
         c = APIClient(enforce_csrf_checks=True)
         c.get("/api/auth/me")
         token = c.cookies["csrftoken"].value
-        self.assertEqual(c.post("/api/auth/login", {"username": "amina"}, format="json").status_code, 200)
+        self.assertEqual(c.post("/api/auth/signin", {"email": "amina@example.com", "password": TEST_PASSWORD},
+                                format="json", HTTP_X_CSRFTOKEN=token).status_code, 200)
         token = c.cookies["csrftoken"].value  # rotated on login
         self.assertEqual(c.post("/api/requests", {"book": BOOK, "library": LIBRARY}, format="json").status_code, 403)
         ok = c.post("/api/requests", {"book": BOOK, "library": LIBRARY}, format="json", HTTP_X_CSRFTOKEN=token)
@@ -203,7 +228,7 @@ class WorkflowTests(TestCase):
         self.assertEqual(res.data["request"]["status"], "Approved")
         self.assertEqual(res.data["request"]["confirmed_availability"], "Available")
         c = Contribution.objects.get()
-        self.assertEqual((c.review_status, c.reviewed_by.username), ("Approved", "daniel"))
+        self.assertEqual((c.review_status, c.reviewed_by.username), ("Approved", "daniel@example.com"))
         self.assertIsNotNone(c.reviewed_at)
 
         notes = self.reader.get("/api/notifications").data
@@ -388,3 +413,68 @@ class CatalogueTests(TestCase):
             libs = {l["name"]: l for l in client_as().get("/api/libraries", {"location": "Nairobi", "book_key": self.BOOK_KEY}).data["libraries"]}
         self.assertEqual(libs["Strathmore University Library"]["availability"]["status"], "Available")
         self.assertEqual(libs["Near Library"]["availability"]["status"], "Unknown")
+
+
+
+class AccountTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
+    def _signup(self, c=None, **over):
+        body = {"name": "Wanjiku Kamau", "email": "Wanjiku@Example.com", "password": "Bookworm-Nairobi-77", "role": "requester"}
+        body.update(over)
+        return (c or APIClient()).post("/api/auth/signup", body, format="json")
+
+    def test_signup_signs_in_with_role_and_normalised_email(self):
+        c = APIClient()
+        res = self._signup(c)
+        self.assertEqual(res.status_code, 201, res.data)
+        self.assertEqual((res.data["user"]["role"], res.data["user"]["name"]), ("requester", "Wanjiku Kamau"))
+        me = c.get("/api/auth/me").data["user"]
+        self.assertEqual(me["username"], "wanjiku@example.com")
+
+    def test_password_is_hashed_and_signin_works(self):
+        from django.contrib.auth.models import User
+        self._signup()
+        u = User.objects.get(username="wanjiku@example.com")
+        self.assertNotEqual(u.password, "Bookworm-Nairobi-77")
+        self.assertTrue(u.password.startswith(("pbkdf2_", "argon2", "bcrypt")))
+        ok = APIClient().post("/api/auth/signin", {"email": "WANJIKU@example.com", "password": "Bookworm-Nairobi-77"}, format="json")
+        self.assertEqual(ok.status_code, 200)
+        bad = APIClient().post("/api/auth/signin", {"email": "wanjiku@example.com", "password": "wrong-password"}, format="json")
+        self.assertEqual(bad.status_code, 400)
+        self.assertIn("don't match", bad.data["error"])
+
+    def test_duplicate_email_and_weak_password_rejected(self):
+        self._signup()
+        dup = self._signup(email="wanjiku@example.com")
+        self.assertEqual(dup.status_code, 400)
+        self.assertIn("already exists", dup.data["error"])
+        weak = self._signup(email="other@example.com", password="12345678")
+        self.assertEqual(weak.status_code, 400)
+        self.assertIn("Password", weak.data["error"])
+
+    def test_reviewer_needs_valid_access_code(self):
+        with self.settings(REVIEWER_ACCESS_CODE="lib-review-2026"):
+            no = self._signup(role="reviewer", access_code="guess")
+            self.assertEqual(no.status_code, 400)
+            self.assertIn("access code", no.data["error"])
+            yes = self._signup(role="reviewer", access_code="lib-review-2026")
+            self.assertEqual(yes.data["user"]["role"], "reviewer")
+        with self.settings(REVIEWER_ACCESS_CODE=""):
+            off = self._signup(email="x@example.com", role="reviewer", access_code="anything")
+            self.assertIn("isn't enabled", off.data["error"])
+
+    def test_contributor_signup_is_open(self):
+        self.assertEqual(self._signup(role="contributor").data["user"]["role"], "contributor")
+
+    def test_signout(self):
+        c = APIClient()
+        self._signup(c)
+        c.post("/api/auth/signout")
+        self.assertIsNone(c.get("/api/auth/me").data["user"])
+
+    def test_signin_attempts_are_rate_limited(self):
+        c = APIClient()
+        codes = [c.post("/api/auth/signin", {"email": "a@example.com", "password": "nope"}, format="json").status_code for _ in range(25)]
+        self.assertIn(429, codes)

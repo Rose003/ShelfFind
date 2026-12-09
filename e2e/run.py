@@ -25,10 +25,46 @@ def tile():
     b = io.BytesIO(); Image.new("RGB", (256, 256), "#e8e3d9").save(b, "PNG"); return b.getvalue()
 
 
-def sign_in(page, username):
-    page.click(".account-btn")
-    page.click(f".menu-item:has-text('{ {'amina':'Amina','brian':'Brian','joy':'Joy','daniel':'Daniel'}[username] }')")
-    expect(page.locator(".toast").last).to_contain_text("Signed in as")
+ACCOUNTS = {"amina": ("Amina Wanjiru", "requester"), "joy": ("Joy Achieng", "contributor"), "daniel": ("Daniel Kiprop", "reviewer")}
+PASSWORD = "Bookworm-Nairobi-77"
+REVIEWER_CODE = "e2e-reviewer-code"
+created = set()
+
+
+def sign_out(page):
+    if page.locator(".account-btn .avatar").count():
+        page.click(".account-btn")
+        page.click(".menu-item:has-text('Sign out')")
+        page.wait_for_selector("a.signin-link")
+
+
+def sign_in(page, username, from_current=False):
+    """First time: create the account through the sign-up form. Afterwards: sign in with email + password."""
+    sign_out(page)
+    name, role = ACCOUNTS[username]
+    email = f"{username}@example.com"
+    if username not in created:
+        if not from_current:
+            page.goto(BASE + "#/signup")
+        page.wait_for_selector("#name")
+        page.fill("#name", name); page.fill("#email", email); page.fill("#password", PASSWORD); page.fill("#confirm", PASSWORD)
+        page.check(f"input[name=role][value={role}]")
+        if role == "reviewer":
+            page.fill("#access_code", "wrong-code")
+            page.click("button[type=submit]")
+            expect(page.locator(".field-error, .error").first).to_contain_text("access code")
+            ok("Accounts: reviewer sign-up refused without the right access code")
+            page.fill("#access_code", REVIEWER_CODE)
+        page.click("button[type=submit]")
+        expect(page.locator(".toast").last).to_contain_text("Welcome")
+        created.add(username)
+    else:
+        page.goto(BASE + "#/signin")
+        page.fill("#email", email); page.fill("#password", "not-my-password"); page.click("button[type=submit]")
+        expect(page.locator(".error")).to_contain_text("don't match")
+        page.fill("#password", PASSWORD); page.click("button[type=submit]")
+        expect(page.locator(".toast").last).to_contain_text("Signed in as")
+    page.wait_for_selector(".account-btn .avatar")
 
 
 with sync_playwright() as p:
@@ -79,13 +115,13 @@ with sync_playwright() as p:
     page.fill("input[aria-label='Search by title, author or ISBN']", "qqqzzzxx nothing")
     expect(page.locator(".empty h3")).to_contain_text("No books matched")
     ok("H: no matching records empty state")
-    page.click(".account-btn"); page.check(".menu-toggle input"); page.click("h1")
+    page.check(".demo-switch input")
     page.fill("input[aria-label='Search by title, author or ISBN']", "Things Fall Apart")
     expect(page.locator(".error-state")).to_contain_text("couldn't retrieve book information")
     ok("H: Open Library failure shows clear error, no fake results", page.locator(".book-card").count() == 0)
     ok("H: retry action offered", page.locator(".error-state button:has-text('Try again')").is_visible())
     page.screenshot(path=f"{SHOTS}/04_api_failure.png")
-    page.click(".account-btn"); page.uncheck(".menu-toggle input"); page.click("h1")
+    page.uncheck(".demo-switch input")
     page.click(".error-state button:has-text('Try again')")
     page.wait_for_selector(".book-card")
     ok("H: retry recovers once the source is back")
@@ -146,10 +182,12 @@ with sync_playwright() as p:
 
     # ---------- D: request (needs sign-in) ----------
     page.locator(".lib-card").first.locator("button:has-text('Request availability confirmation')").click()
-    expect(page.locator(".account-menu")).to_be_visible()
-    ok("D: signed-out user is asked to choose an account")
-    page.click(".menu-item:has-text('Amina')")
-    expect(page.locator(".toast").last).to_contain_text("Signed in as Amina")
+    page.wait_for_url("**#/signin")
+    ok("D: signed-out user is sent to sign in")
+    page.click("a:has-text('Create an account')")
+    sign_in(page, "amina", from_current=True)
+    page.wait_for_url("**#/libraries")
+    ok("Accounts: real sign-up, then back to the same page with results restored", page.locator(".lib-card").first.is_visible() or page.wait_for_selector(".lib-card"))
     page.wait_for_selector(".lib-card button:has-text('Request availability confirmation')")
     page.locator(".lib-card").first.locator("button:has-text('Request availability confirmation')").click()
     dlg = page.locator("dialog[open]")
