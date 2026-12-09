@@ -3,6 +3,7 @@ import { api } from '../api.js'
 import { navigate } from '../lib/router.js'
 import { load, save } from '../lib/storage.js'
 import CoverReader from '../components/CoverReader.jsx'
+import { preloadOcr } from '../ocr.js'
 import { CoverImage, EmptyState, ErrorState, Spinner } from '../components/ui.jsx'
 import { FEATURED } from '../lib/featured.js'
 
@@ -136,13 +137,13 @@ export default function Discover({ outage, book: selected, setBook }) {
             <input aria-label="Search by title, author or ISBN" value={query}
               onChange={(e) => { setIsbn(''); setQuery(e.target.value) }}
               placeholder="Search by title, author or ISBN" autoComplete="off" />
-            <label className="icon-btn" title="Upload a cover photo">
+            <label className="icon-btn" title="Upload a cover photo" onPointerDown={preloadOcr}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="2" /><path d="m21 16-5-5-8 8" /></svg>
               <span>Upload</span>
               <input type="file" accept="image/jpeg,image/png,image/webp" onChange={onUpload} hidden />
             </label>
             <button type="button" className="icon-btn" title="Scan a cover with your camera"
-              onClick={() => setReader((r) => (r?.mode === 'camera' ? null : { mode: 'camera' }))} aria-pressed={reader?.mode === 'camera'}>
+              onPointerDown={preloadOcr} onClick={() => setReader((r) => (r?.mode === 'camera' ? null : { mode: 'camera' }))} aria-pressed={reader?.mode === 'camera'}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
               <span>Scan</span>
             </button>
@@ -150,7 +151,7 @@ export default function Discover({ outage, book: selected, setBook }) {
 
           {reader && (
             <CoverReader key={reader.mode + (reader.file?.name || '')} mode={reader.mode} file={reader.file}
-              onClose={() => setReader(null)} onSearch={searchFromCover} onIsbn={searchIsbn} />
+              onClose={() => setReader(null)} onSearch={searchFromCover} onIsbn={searchIsbn} outage={outage} />
           )}
         </div>
         <FanSide side="right" covers={resultCovers} onDetails={setDetails} onFeatured={searchFromCover} />

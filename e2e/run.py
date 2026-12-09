@@ -134,17 +134,25 @@ with sync_playwright() as p:
     expect(page.locator(".cover-reader .error")).to_contain_text("couldn't read any text", timeout=60000)
     ok("H: unreadable cover handled")
     page.screenshot(path=f"{SHOTS}/05_unreadable.png")
-    page.locator(".cover-reader input[type=file]").set_input_files(os.path.join(HERE, "cover.jpg"))
-    page.wait_for_selector("#detected-title", timeout=60000)
-    detected = page.input_value("#detected-title")
-    ok("B: title extracted from photo", "things fall apart" in detected.lower(), f"OCR read: {detected!r}")
+    # A cover whose author's name is printed larger than the title: must still identify the book, not the author.
+    page.locator(".cover-reader input[type=file]").set_input_files(os.path.join(HERE, "cover_author_larger.jpg"))
+    page.wait_for_selector(".cr-candidate", timeout=60000)
+    cand = page.locator(".cr-candidate").inner_text()
+    ok("B: cover matched to the book, not the larger author name", "Things Fall Apart" in cand and "Chinua Achebe" in cand, cand.replace("\n", " | "))
     ok("B: image preview + replace", page.locator(".cr-preview img").is_visible() and page.locator("text=Replace photo").is_visible())
-    page.screenshot(path=f"{SHOTS}/06_ocr_detected.png")
-    page.fill("#detected-title", "Things Fall Apart")  # user correction step
-    page.click("button:has-text('Search this title')")
-    page.wait_for_function("document.querySelector(\"input[aria-label='Search by title, author or ISBN']\").value === 'Things Fall Apart'")
+    page.screenshot(path=f"{SHOTS}/06_cover_matched.png")
+    # Pale italic text on a mid-tone cover (needs the local-threshold pass).
+    page.locator(".cover-reader input[type=file]").set_input_files(os.path.join(HERE, "cover_pale_text.jpg"))
+    expect(page.locator(".cr-candidate")).to_contain_text("Weep not, child", timeout=60000)
+    ok("B: pale-text cover identified (Weep Not, Child by Ngũgĩ)", "Ngũgĩ" in page.locator(".cr-candidate").inner_text())
+    # The original sample cover; confirm it and check the search.
+    page.locator(".cover-reader input[type=file]").set_input_files(os.path.join(HERE, "cover.jpg"))
+    expect(page.locator(".cr-candidate")).to_contain_text("Things Fall Apart", timeout=60000)
+    ok("B: editable title kept as a fallback", page.locator("#detected-title").is_visible())
+    page.click("button:has-text('Yes, this one')")
+    page.wait_for_function("document.querySelector(\"input[aria-label='Search by title, author or ISBN']\").value === 'Things Fall Apart Chinua Achebe'")
     page.wait_for_selector(".book-card")
-    ok("B: corrected title searched, real results shown", "Chinua Achebe" in page.locator(".book-card").first.inner_text())
+    ok("B: confirmed book searched, real results shown", "Chinua Achebe" in page.locator(".book-card").first.inner_text())
 
     # ---------- C: libraries ----------
     page.locator(".book-card").first.locator("button:has-text('Find nearby')").click()

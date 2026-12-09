@@ -46,6 +46,8 @@ export const api = {
   signout: () => post('/api/auth/signout'),
 
   searchBooks: (params, signal) => request('/api/books', { params, signal }),
+  identifyCover: (lines, outage, signal) =>
+    request('/api/books/identify', { method: 'POST', params: { simulate_outage: outage }, body: { lines }, signal }),
   libraries: (params, signal) => request('/api/libraries', { params, signal }),
 
   createRequest: (book, library) => post('/api/requests', { book, library }),

@@ -12,7 +12,7 @@ Find a book by title or from a photo of its cover, see libraries within 5 miles,
 |---|---|---|
 | Book search | **Open Library Search API** (`/search.json`) | **Live.** Every result comes from the API response, max 5. Missing authors or years show as "Not listed"; nothing is filled in. |
 | Book cover images | **Open Library Covers** (`covers.openlibrary.org`, served via archive.org) | **Live image links.** Results use the cover ID from the search response, or the cover for the record's ISBN if there's no ID. The hero and the "start with one of these" picks show real covers of featured titles; clicking one runs a live search. Broken or missing links fall back to a plain placeholder, and no covers are generated. |
-| Cover OCR | **Tesseract.js**, running in the browser (engine and English data bundled in `/static/ocr/`, so no CDN is needed) | **Live.** Photos never leave the device. The detected title is always editable before searching. |
+| Cover OCR | **Tesseract.js**, running in the browser (engine and English data bundled in `/static/ocr/`, so no CDN is needed) | **Live.** Photos never leave the device; only the text read from them is sent. That text is matched against Open Library (`POST /api/books/identify`) and the reader confirms the book ("Is this your book?"). An editable title is always offered as a fallback. |
 | ISBN barcode | Native `BarcodeDetector` or ZXing | **Live.** Searches Open Library by ISBN. |
 | Geocoding | **Nominatim** (OpenStreetMap) → **Open-Meteo** if Nominatim fails (optional **Geoapify** first, if a key is set) | **Live.** |
 | Libraries | **Overpass API**, `amenity=library` (each configured server in turn) → **Nominatim** area search if Overpass is busy (optional **Geoapify** first, if a key is set) | **Live.** All OpenStreetMap data. Haversine distance, strictly filtered to ≤ 5.00 miles, duplicates merged, sorted by distance. Provider errors are logged to the server console. |
@@ -99,7 +99,7 @@ Free-tier notes: the service sleeps after inactivity (the first visit takes abou
 
 ## Demonstration script
 1. **Search (A):** type *Things Fall Apart*. Results appear live; the first shows Chinua Achebe, 1958, with an Open Library link. Click a cover for details.
-2. **Cover photo (B):** Upload, or tap **Scan** and point the camera at the whole cover (front or back). A preview appears → the detected title is shown in an editable field → correct it if needed → **Search this title**. Try **Replace photo** with a blank image to see the "couldn't read any text" message.
+2. **Cover photo (B):** Upload, or tap **Scan** and point the camera at the whole cover (front or back). The app reads every line of text on the cover (title, author, blurbs), the server matches it against Open Library, and you get **Is this your book?** with the cover, author and year → **Yes, this one** (or **No, show others**). If nothing matches, the text read is offered as an editable title. A barcode, if visible, is used directly. Try **Replace photo** with a blank image to see the "couldn't read any text" message.
 3. **Failure handling (H):** footer → *Demo: simulate a data-source outage* → search → clear error and **Try again** button, no results shown. Turn it off and retry. Search nonsense to see the no-results state.
 4. **Libraries (C):** **Find nearby** → enter *Westlands, Nairobi* → list and map, each library **Unknown**. Try a remote place to see "No libraries within 5 miles".
 5. **Request (D):** sign up as a Reader → **Request availability confirmation** → confirmation with request ID and **Pending** → it appears under **My Requests**.
@@ -117,7 +117,7 @@ e2e/       Browser end-to-end suite + stand-in external services
 
 ## Known limitations
 - **Catalogue coverage is limited** to libraries whose catalogues permit automated access (currently Strathmore). Unknown is the honest default everywhere else.
-- **OCR on stylised covers can misread:** the editable title, the "other text found" chips and the ISBN barcode route cover this.
+- **OCR on stylised covers can misread:** the app doesn't guess which line is the title. It searches Open Library with several combinations of the lines read (each search tolerates one-letter slips), scores the works it finds by how much of their title *and* author's surname appear on the cover, and asks the reader to confirm. Covers printed with the author larger than the title, titles split over lines and pale text on mid-tone covers are covered by tests (`CoverIdentifyTests`, E2E scenario B, recorded real Open Library responses). If no match is found, the editable title, the "also on the cover" chips and the ISBN barcode route remain.
 - **Corporate networks** must allow `covers.openlibrary.org` and `archive.org` for cover images (pages still work without them; placeholders show).
 - **OpenStreetMap coverage varies:** some libraries have no address recorded ("Address not listed"), and some may be missing entirely.
 - **Public OpenStreetMap servers are shared:** Overpass is often at capacity, which is why there are fallbacks. Nominatim allows about 1 request/second, and the app spaces its calls accordingly. Results are cached (geocoding 1 h, libraries 1 h, books 10 min) to stay well within limits.

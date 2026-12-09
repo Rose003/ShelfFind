@@ -478,3 +478,80 @@ class AccountTests(TestCase):
         c = APIClient()
         codes = [c.post("/api/auth/signin", {"email": "a@example.com", "password": "nope"}, format="json").status_code for _ in range(25)]
         self.assertIn(429, codes)
+
+
+# ---------- cover identification ----------
+
+IDENTIFY_FIX = json.load(open(os.path.join(os.path.dirname(__file__), "fixtures", "openlibrary_identify.json")))
+
+
+def _ol_from_fixture(url, params=None, **kwargs):
+    """Answer Open Library searches with real recorded responses (unknown searches find nothing)."""
+    return fake_response(json_data={"docs": IDENTIFY_FIX.get((params or {}).get("q", "").lower(), [])})
+
+
+def _lines(*rows):
+    return [{"text": t, "height": h, "y": y} for t, h, y in rows]
+
+
+class CoverIdentifyTests(TestCase):
+    """Text lines as read by the in-browser OCR from real-looking cover photos (see e2e/covers)."""
+
+    def setUp(self):
+        cache.clear()
+        self.client = APIClient()
+
+    def identify(self, lines):
+        with mock.patch("core.services.requests.get", side_effect=_ol_from_fixture) as get:
+            res = self.client.post("/api/books/identify", {"lines": lines}, format="json")
+        return res, get
+
+    def test_author_printed_larger_than_title_is_not_taken_as_the_title(self):
+        res, _ = self.identify(_lines(("CHINUA", 120, 90), ("ACHEBE", 118, 230), ("Things Fall Apart", 58, 520),
+                                      ("The classic novel of Africa", 24, 700)))
+        self.assertEqual(res.status_code, 200)
+        top = res.data["candidates"][0]
+        self.assertEqual(top["key"], "/works/OL891786W")
+        self.assertEqual(top["authors"], ["Chinua Achebe"])
+        self.assertEqual(res.data["confidence"], "high")
+
+    def test_title_split_over_lines_is_joined(self):
+        res, _ = self.identify(_lines(("HALF OF A", 60, 200), ("YELLOW", 100, 300), ("SUN", 100, 420)))
+        self.assertEqual(res.data["candidates"][0]["key"], "/works/OL5731542W")
+        self.assertIn("HALF OF A YELLOW SUN", res.data["queries"])
+
+    def test_blurbs_are_ignored_and_ocr_slips_tolerated(self):
+        res, get = self.identify(_lines(("A remarkable debut The Washington Post", 22, 40), ("PURPLE", 110, 300),
+                                        ("HIBISCUS", 110, 420), ("Chimamanda Ngozi Adichi", 34, 800)))
+        self.assertEqual(res.data["candidates"][0]["key"], "/works/OL5731538W")
+        searched = [c.kwargs["params"]["q"] for c in get.call_args_list]
+        self.assertFalse(any("Washington" in q for q in searched))
+
+    def test_accented_author_and_apostrophes_match(self):
+        res, _ = self.identify(_lines(("NGUGI WA THIONG'", 30, 150), ("Weep Not", 70, 380), ("Child", 70, 470)))
+        top = res.data["candidates"][0]
+        self.assertEqual(top["key"], "/works/OL10245W")
+        self.assertTrue(top["match"]["author_match"])
+
+    def test_title_only_cover_is_a_possible_match_with_alternatives(self):
+        res, _ = self.identify(_lines(("The River", 80, 300), ("Between", 80, 400)))
+        self.assertEqual(res.data["candidates"][0]["key"], "/works/OL10246W")
+        self.assertEqual(res.data["confidence"], "medium")
+        self.assertGreater(len(res.data["candidates"]), 1)
+
+    def test_nothing_matching_returns_no_candidates(self):
+        res, _ = self.identify(_lines(("Zqxv Wplm", 80, 300)))
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.data["candidates"], [])
+        self.assertEqual(res.data["confidence"], "none")
+
+    def test_bad_input_is_rejected(self):
+        for body in ({}, {"lines": []}, {"lines": "Things Fall Apart"}, {"lines": [{"height": 3}]}):
+            res = self.client.post("/api/books/identify", body, format="json")
+            self.assertEqual(res.status_code, 400, body)
+
+    def test_open_library_down_is_a_clear_502(self):
+        with mock.patch("core.services.requests.get", side_effect=requests.ConnectionError()):
+            res = self.client.post("/api/books/identify", {"lines": _lines(("Things Fall Apart", 60, 100))}, format="json")
+        self.assertEqual(res.status_code, 502)
+        self.assertIn("Open Library", res.data["error"])

@@ -1,0 +1,196 @@
+{
+ "_note": "Real Open Library search.json responses (docs only), recorded 2026-12-09 with limit=8&fields=key,title,author_name,first_publish_year,cover_i,edition_count. Keyed by the lower-cased q. These are the searches the cover identifier made for the six benchmark cover photos.",
+ "chinua achebe things fall apart": [
+  {"author_name":["Chinua Achebe"],"cover_i":12816943,"edition_count":94,"first_publish_year":1958,"key":"/works/OL891786W","title":"Things Fall Apart"},
+  {"author_name":["Thomas Alexander Dunn"],"cover_i":380763,"edition_count":3,"first_publish_year":1981,"key":"/works/OL15411619W","title":"Chinua Achebe"},
+  {"author_name":["David Whittaker"],"cover_i":5042837,"edition_count":9,"first_publish_year":2006,"key":"/works/OL159698W","title":"Chinua Achebe's Things Fall Apart"},
+  {"author_name":["Isidore Okpewho"],"cover_i":4601931,"edition_count":1,"first_publish_year":2003,"key":"/works/OL18287385W","title":"Chinua Achebe's Things fall apart"},
+  {"author_name":["Sara Talis O'Brien"],"cover_i":673536,"edition_count":1,"first_publish_year":1999,"key":"/works/OL1837008W","title":"Chinua Achebe's Things fall apart"},
+  {"author_name":["Steven H. Gale"],"cover_i":14624271,"edition_count":2,"first_publish_year":1990,"key":"/works/OL5264026W","title":"Chinua Achebes Things Fall Apart"},
+  {"author_name":["Harold Bloom"],"cover_i":4738925,"edition_count":3,"first_publish_year":2001,"key":"/works/OL14942026W","title":"Chinua Achebe's Things Fall Apart"},
+  {"author_name":["Robert M. Wren"],"cover_i":13789358,"edition_count":1,"first_publish_year":1980,"key":"/works/OL4799585W","title":"Chinua Achebe, 'Things fall apart'"}
+ ],
+ "chinua achebe": [
+  {"author_name":["Chinua Achebe"],"cover_i":12816943,"edition_count":94,"first_publish_year":1958,"key":"/works/OL891786W","title":"Things Fall Apart"},
+  {"author_name":["Chinua Achebe"],"cover_i":6535892,"edition_count":40,"first_publish_year":1966,"key":"/works/OL891787W","title":"A Man of the People"},
+  {"author_name":["Chinua Achebe"],"cover_i":7135325,"edition_count":28,"first_publish_year":1964,"key":"/works/OL891814W","title":"Arrow of God"},
+  {"author_name":["Chinua Achebe"],"cover_i":6627849,"edition_count":41,"first_publish_year":1960,"key":"/works/OL891789W","title":"No Longer at Ease"},
+  {"author_name":["Chinua Achebe"],"cover_i":9479496,"edition_count":8,"first_publish_year":2012,"key":"/works/OL16547482W","title":"There Was a Country"},
+  {"author_name":["Chinua Achebe"],"cover_i":6977045,"edition_count":4,"first_publish_year":1983,"key":"/works/OL891811W","title":"The trouble with Nigeria"},
+  {"author_name":["Chinua Achebe"],"cover_i":10502902,"edition_count":5,"first_publish_year":1966,"key":"/works/OL891773W","title":"Chike and the River"},
+  {"author_name":["Chinua Achebe"],"cover_i":275046,"edition_count":14,"first_publish_year":1972,"key":"/works/OL891781W","title":"Girls at War and other stories"}
+ ],
+ "achebe things fall apart": [
+  {"author_name":["Chinua Achebe"],"cover_i":12816943,"edition_count":94,"first_publish_year":1958,"key":"/works/OL891786W","title":"Things Fall Apart"},
+  {"author_name":["John Chua"],"cover_i":8372106,"edition_count":5,"first_publish_year":1996,"key":"/works/OL2408076W","title":"Things Fall Apart, notes"},
+  {"author_name":["Thomas Alexander Dunn"],"cover_i":380763,"edition_count":3,"first_publish_year":1981,"key":"/works/OL15411619W","title":"Chinua Achebe"},
+  {"author_name":["David Whittaker"],"cover_i":5042837,"edition_count":9,"first_publish_year":2006,"key":"/works/OL159698W","title":"Chinua Achebe's Things Fall Apart"},
+  {"author_name":["Isidore Okpewho"],"cover_i":4601931,"edition_count":1,"first_publish_year":2003,"key":"/works/OL18287385W","title":"Chinua Achebe's Things fall apart"},
+  {"author_name":["Ode Ogede"],"cover_i":630967,"edition_count":5,"first_publish_year":2007,"key":"/works/OL18697357W","title":"Achebe's Things fall apart"},
+  {"author_name":["Sara Talis O'Brien"],"cover_i":673536,"edition_count":1,"first_publish_year":1999,"key":"/works/OL1837008W","title":"Chinua Achebe's Things fall apart"},
+  {"author_name":["Steven H. Gale"],"cover_i":14624271,"edition_count":2,"first_publish_year":1990,"key":"/works/OL5264026W","title":"Chinua Achebes Things Fall Apart"}
+ ],
+ "things fall apart": [
+  {"author_name":["Chinua Achebe"],"cover_i":12816943,"edition_count":94,"first_publish_year":1958,"key":"/works/OL891786W","title":"Things Fall Apart"},
+  {"author_name":["John Chua"],"cover_i":8372106,"edition_count":5,"first_publish_year":1996,"key":"/works/OL2408076W","title":"Things Fall Apart, notes"},
+  {"author_name":["Pema Chödrön"],"cover_i":12661533,"edition_count":1,"first_publish_year":2016,"key":"/works/OL19724337W","title":"When things fall apart"},
+  {"author_name":["Pema Chödrön"],"cover_i":817114,"edition_count":23,"first_publish_year":1997,"key":"/works/OL263676W","title":"When Things Fall Apart"},
+  {"author_name":["Spark Publishing"],"cover_i":14533250,"edition_count":1,"first_publish_year":2007,"key":"/works/OL26311534W","title":"Things Fall Apart -- Chinua Achebe"},
+  {"author_name":["Selena Ward","Zahr Said"],"cover_i":853493,"edition_count":2,"first_publish_year":2002,"key":"/works/OL14942759W","title":"Things Fall Apart"},
+  {"author_name":["Thomas Alexander Dunn"],"cover_i":380763,"edition_count":3,"first_publish_year":1981,"key":"/works/OL15411619W","title":"Chinua Achebe"},
+  {"author_name":["Chinua Achebe","William Butler Yeats","Sonia Sanchez","Patrick H. Samway","Seattle Chief","Jomo Kenyatta","Uche Okeke","Saidi, William."],"cover_i":9267002,"edition_count":2,"first_publish_year":1995,"key":"/works/OL17810295W","title":"Things Fall Apart with Connections"}
+ ],
+ "fall apart": [
+  {"author_name":["Chinua Achebe"],"cover_i":12816943,"edition_count":94,"first_publish_year":1958,"key":"/works/OL891786W","title":"Things Fall Apart"},
+  {"author_name":["John Chua"],"cover_i":8372106,"edition_count":5,"first_publish_year":1996,"key":"/works/OL2408076W","title":"Things Fall Apart, notes"},
+  {"author_name":["Pema Chödrön"],"cover_i":12661533,"edition_count":1,"first_publish_year":2016,"key":"/works/OL19724337W","title":"When things fall apart"},
+  {"author_name":["Francine Pascal"],"cover_i":1321099,"edition_count":2,"first_publish_year":2000,"key":"/works/OL3932886W","title":"Falling apart"},
+  {"author_name":["Pema Chödrön"],"cover_i":817114,"edition_count":23,"first_publish_year":1997,"key":"/works/OL263676W","title":"When Things Fall Apart"},
+  {"author_name":["Spark Publishing"],"cover_i":14533250,"edition_count":1,"first_publish_year":2007,"key":"/works/OL26311534W","title":"Things Fall Apart -- Chinua Achebe"},
+  {"author_name":["Jacqueline Wilson"],"cover_i":9032885,"edition_count":2,"first_publish_year":1989,"key":"/works/OL14911483W","title":"Falling Apart"},
+  {"author_name":["Jane Lovering"],"cover_i":10408421,"edition_count":6,"first_publish_year":2014,"key":"/works/OL21811703W","title":"Falling apart"}
+ ],
+ "purple hibiscus chimamanda ngozi adichie": [
+  {"author_name":["Chimamanda Ngozi Adichie"],"cover_i":12063933,"edition_count":44,"first_publish_year":2003,"key":"/works/OL5731538W","title":"Purple Hibiscus"},
+  {"author_name":["Chimamanda Ngozi Adichie"],"cover_i":13286449,"edition_count":2,"first_publish_year":2014,"key":"/works/OL25172750W","title":"Half of a Yellow Sun, Americanah, Purple Hibiscus"},
+  {"author_name":["Ernest Emenyo̲nu"],"edition_count":4,"first_publish_year":2017,"key":"/works/OL19761691W","title":"A companion to Chimamanda Ngozi Adichie"},
+  {"author_name":["Chimamanda Ngozi Adichie"],"edition_count":1,"first_publish_year":2005,"key":"/works/OL42385696W","title":"Hubisḳus sagol"},
+  {"author_name":["Daria Tunca"],"edition_count":2,"first_publish_year":2014,"key":"/works/OL23196828W","title":"Stylistic approaches to Nigerian fiction"},
+  {"author_name":["Brenda Cooper"],"cover_i":13292855,"edition_count":1,"first_publish_year":2008,"key":"/works/OL2714410W","title":"A new generation of African writers"}
+ ],
+ "purple hibiscus": [
+  {"author_name":["Chimamanda Ngozi Adichie"],"cover_i":12063933,"edition_count":44,"first_publish_year":2003,"key":"/works/OL5731538W","title":"Purple Hibiscus"},
+  {"author_name":["Chimamanda Ngozi Adichie"],"cover_i":13286449,"edition_count":2,"first_publish_year":2014,"key":"/works/OL25172750W","title":"Half of a Yellow Sun, Americanah, Purple Hibiscus"},
+  {"author_name":["Campus Elysium"],"edition_count":1,"first_publish_year":2017,"key":"/works/OL41674728W","title":"NOTEBOOK - Purple Hibiscus"},
+  {"author_name":["Christine McKeever"],"cover_i":8943471,"edition_count":1,"first_publish_year":2012,"key":"/works/OL20285559W","title":"GradeSaver  ClassicNotes"},
+  {"author_name":["Campus Elysium"],"edition_count":1,"first_publish_year":2017,"key":"/works/OL40190211W","title":"DIARY - Purple Hibiscus"},
+  {"author_name":["Chimamanda Ngozi Adichie"],"edition_count":1,"first_publish_year":2005,"key":"/works/OL42385696W","title":"Hubisḳus sagol"},
+  {"author_name":["Susan Elkin","Jeanette Weatherall","Jeanette Weatherall"],"edition_count":8,"first_publish_year":2011,"key":"/works/OL25155080W","title":"Philip Allan Literature Guide"},
+  {"author_name":["WriteDrawDesign"],"edition_count":2,"first_publish_year":2016,"key":"/works/OL40535918W","title":"Gratitude Journal for Women with Bible Verses"}
+ ],
+ "hibiscus chimamanda ngozi adichie": [
+  {"author_name":["Chimamanda Ngozi Adichie"],"cover_i":12063933,"edition_count":44,"first_publish_year":2003,"key":"/works/OL5731538W","title":"Purple Hibiscus"},
+  {"author_name":["Chimamanda Ngozi Adichie"],"cover_i":13286449,"edition_count":2,"first_publish_year":2014,"key":"/works/OL25172750W","title":"Half of a Yellow Sun, Americanah, Purple Hibiscus"},
+  {"author_name":["Ernest Emenyo̲nu"],"edition_count":4,"first_publish_year":2017,"key":"/works/OL19761691W","title":"A companion to Chimamanda Ngozi Adichie"},
+  {"author_name":["Chimamanda Ngozi Adichie"],"edition_count":1,"first_publish_year":2005,"key":"/works/OL42385696W","title":"Hubisḳus sagol"},
+  {"author_name":["Daria Tunca"],"edition_count":2,"first_publish_year":2014,"key":"/works/OL23196828W","title":"Stylistic approaches to Nigerian fiction"},
+  {"author_name":["Brenda Cooper"],"cover_i":13292855,"edition_count":1,"first_publish_year":2008,"key":"/works/OL2714410W","title":"A new generation of African writers"}
+ ],
+ "chimamanda ngozi adichie": [
+  {"author_name":["Chimamanda Ngozi Adichie"],"cover_i":8474037,"edition_count":58,"first_publish_year":1969,"key":"/works/OL16805415W","title":"Americanah"},
+  {"author_name":["Chimamanda Ngozi Adichie"],"cover_i":8472660,"edition_count":43,"first_publish_year":2006,"key":"/works/OL5731542W","title":"Half of a Yellow Sun"},
+  {"author_name":["Chimamanda Ngozi Adichie"],"cover_i":12063933,"edition_count":44,"first_publish_year":2003,"key":"/works/OL5731538W","title":"Purple Hibiscus"},
+  {"author_name":["Chimamanda Ngozi Adichie"],"cover_i":11324542,"edition_count":21,"first_publish_year":2014,"key":"/works/OL17319838W","title":"We Should All Be Feminists"},
+  {"author_name":["Chimamanda Ngozi Adichie"],"cover_i":12709855,"edition_count":20,"first_publish_year":2017,"key":"/works/OL17640883W","title":"Dear Ijeawele, or A Feminist Manifesto in Fifteen Suggestions"},
+  {"author_name":["Chimamanda Ngozi Adichie"],"cover_i":11320253,"edition_count":24,"first_publish_year":2009,"key":"/works/OL5731541W","title":"The Thing Around Your Neck"},
+  {"author_name":["Chimamanda Ngozi Adichie"],"cover_i":15464881,"edition_count":5,"first_publish_year":2025,"key":"/works/OL42407991W","title":"Dream Count"},
+  {"author_name":["Chimamanda Ngozi Adichie"],"cover_i":13286449,"edition_count":2,"first_publish_year":2014,"key":"/works/OL25172750W","title":"Half of a Yellow Sun, Americanah, Purple Hibiscus"}
+ ],
+ "ngugi wa thiong' weep not child": [
+  {"author_name":["Ngũgĩ wa Thiongʼo"],"cover_i":14341942,"edition_count":30,"first_publish_year":1964,"key":"/works/OL10245W","title":"Weep not, child"},
+  {"author_name":["Simon Gikandi"],"cover_i":342065,"edition_count":5,"first_publish_year":2000,"key":"/works/OL481187W","title":"Ngugi wa Thiong'o"},
+  {"author_name":["Patrick Williams","Patrick Williams"],"edition_count":2,"first_publish_year":1998,"key":"/works/OL7977172W","title":"Ngugi wa Thiong'o"},
+  {"author_name":["Peter Nazareth"],"cover_i":4725070,"edition_count":1,"first_publish_year":2000,"key":"/works/OL19494981W","title":"Critical essays on Ngũgĩ wa Thiongʾo"},
+  {"author_name":["Apollo Obonyo Amoko"],"cover_i":10002910,"edition_count":2,"first_publish_year":2010,"key":"/works/OL16996805W","title":"Postcolonialism in the wake of the Nairobi revolution"},
+  {"author_name":["Onyema Chukwu"],"edition_count":2,"first_publish_year":2006,"key":"/works/OL13838927W","title":"The child in African literature"}
+ ],
+ "ngugi wa thiong' weep not": [
+  {"author_name":["Ngũgĩ wa Thiongʼo"],"cover_i":14341942,"edition_count":30,"first_publish_year":1964,"key":"/works/OL10245W","title":"Weep not, child"},
+  {"author_name":["Simon Gikandi"],"cover_i":342065,"edition_count":5,"first_publish_year":2000,"key":"/works/OL481187W","title":"Ngugi wa Thiong'o"},
+  {"author_name":["Patrick Williams","Patrick Williams"],"edition_count":2,"first_publish_year":1998,"key":"/works/OL7977172W","title":"Ngugi wa Thiong'o"},
+  {"author_name":["Peter Nazareth"],"cover_i":4725070,"edition_count":1,"first_publish_year":2000,"key":"/works/OL19494981W","title":"Critical essays on Ngũgĩ wa Thiongʾo"},
+  {"author_name":["Apollo Obonyo Amoko"],"cover_i":10002910,"edition_count":2,"first_publish_year":2010,"key":"/works/OL16996805W","title":"Postcolonialism in the wake of the Nairobi revolution"},
+  {"author_name":["SuperSummary"],"cover_i":12366237,"edition_count":455,"first_publish_year":2018,"key":"/works/OL21868175W","title":"Study Guide -- The Other Wes Moore by Wes Moore"},
+  {"author_name":["Onyema Chukwu"],"edition_count":2,"first_publish_year":2006,"key":"/works/OL13838927W","title":"The child in African literature"}
+ ],
+ "weep not child": [
+  {"author_name":["Ngũgĩ wa Thiongʼo"],"cover_i":14341942,"edition_count":30,"first_publish_year":1964,"key":"/works/OL10245W","title":"Weep not, child"},
+  {"author_name":["James Ngugi"],"edition_count":2,"first_publish_year":1964,"key":"/works/OL43124137W","title":"Weep Not Child "},
+  {"author_name":["Margaret Tarner"],"cover_i":9926735,"edition_count":1,"first_publish_year":2005,"key":"/works/OL14944704W","title":"Weep Not, Child [adaptation]"},
+  {"author_name":["Margaret Tarner"],"edition_count":2,"first_publish_year":1988,"key":"/works/OL8113827W","title":"Weep not, child"},
+  {"author_name":["P. F. Edorhe"],"edition_count":1,"first_publish_year":1970,"key":"/works/OL12292047W","title":"Weep not child"},
+  {"edition_count":1,"key":"/works/OL34643787W","title":"Weep not, child"},
+  {"edition_count":1,"key":"/works/OL35990292W","title":"Weep Not, Child"},
+  {"author_name":["John Milne"],"edition_count":1,"first_publish_year":1995,"key":"/works/OL4381378W","title":"Weep Not, Child"}
+ ],
+ "weep not": [
+  {"author_name":["Ngũgĩ wa Thiongʼo"],"cover_i":14341942,"edition_count":30,"first_publish_year":1964,"key":"/works/OL10245W","title":"Weep not, child"},
+  {"author_name":["Lisa Isherwood","Rosemary Radford Ruether"],"cover_i":10691496,"edition_count":7,"first_publish_year":2007,"key":"/works/OL18876191W","title":"Weep not for your children"},
+  {"author_name":["James Ngugi"],"edition_count":2,"first_publish_year":1964,"key":"/works/OL43124137W","title":"Weep Not Child "},
+  {"author_name":["Gary G. Cohen"],"cover_i":8279763,"edition_count":1,"first_publish_year":1980,"key":"/works/OL6324031W","title":"Weep not for me"},
+  {"author_name":["Margaret Tarner"],"cover_i":9926735,"edition_count":1,"first_publish_year":2005,"key":"/works/OL14944704W","title":"Weep Not, Child [adaptation]"},
+  {"author_name":["Elizabeth Whitley Roberson"],"cover_i":1901379,"edition_count":4,"first_publish_year":1992,"key":"/works/OL2180435W","title":"Weep not for me, dear mother"},
+  {"author_name":["Nan Maynard"],"edition_count":1,"first_publish_year":1964,"key":"/works/OL1802365W","title":"Weep not, my wanton"},
+  {"author_name":["John Vernon Taylor"],"cover_i":8380650,"edition_count":2,"first_publish_year":1986,"key":"/works/OL4798748W","title":"Weep not for me"}
+ ],
+ "ngugi wa thiong'": [
+  {"author_name":["Simon Gikandi"],"cover_i":342065,"edition_count":5,"first_publish_year":2000,"key":"/works/OL481187W","title":"Ngugi wa Thiong'o"},
+  {"author_name":["Clifford B. Robson"],"cover_i":12144387,"edition_count":4,"first_publish_year":1979,"key":"/works/OL5465549W","title":"Ngugi wa Thiong'o"},
+  {"author_name":["Charles Cantalupo"],"cover_i":1612193,"edition_count":3,"first_publish_year":1995,"key":"/works/OL4804428W","title":"Ngugi Wa Thiong'O"},
+  {"author_name":["Ngũgĩ wa Thiongʼo","Bernth Lindfors"],"cover_i":4856691,"edition_count":4,"first_publish_year":2005,"key":"/works/OL10342971W","title":"Ngũgĩ wa Thiong'o speaks"},
+  {"author_name":["Brendon Nicholls"],"edition_count":6,"first_publish_year":2010,"key":"/works/OL15483707W","title":"Ngugi wa Thiong'o, gender, and the ethics of postcolonial reading"},
+  {"author_name":["Diana Bailey"],"cover_i":6678398,"edition_count":1,"first_publish_year":1985,"key":"/works/OL13593971W","title":"Ngugi wa Thiong'o, The river between"},
+  {"author_name":["Ngũgĩ wa Thiongʼo"],"cover_i":14337540,"edition_count":26,"first_publish_year":1965,"key":"/works/OL10246W","title":"The river between"},
+  {"author_name":["Prospero Trigona"],"edition_count":2,"first_publish_year":1991,"key":"/works/OL3091170W","title":"Ngugi wa Thiong'o"}
+ ],
+ "half of a yellow sun": [
+  {"author_name":["Chimamanda Ngozi Adichie"],"cover_i":8472660,"edition_count":43,"first_publish_year":2006,"key":"/works/OL5731542W","title":"Half of a Yellow Sun"},
+  {"author_name":["Chimamanda Ngozi Adichie"],"cover_i":13286449,"edition_count":2,"first_publish_year":2014,"key":"/works/OL25172750W","title":"Half of a Yellow Sun, Americanah, Purple Hibiscus"},
+  {"author_name":["Janika Oza"],"cover_i":13838401,"edition_count":7,"first_publish_year":2023,"key":"/works/OL28800079W","title":"A History of Burning"},
+  {"author_name":["Course Hero"],"edition_count":1,"first_publish_year":2021,"key":"/works/OL28913500W","title":"Study Guide for Chimamanda Ngozi Adichie's Half of a Yellow Sun"},
+  {"edition_count":1,"key":"/works/OL45277754W","title":"Half of a Yellow Sun"},
+  {"author_name":["Bukiloo Publishing"],"edition_count":1,"first_publish_year":2020,"key":"/works/OL30671447W","title":"Half of a Sun in Yellow"},
+  {"cover_i":14063074,"edition_count":1,"first_publish_year":2019,"key":"/works/OL45589115W","title":"Study Guide"},
+  {"author_name":["Malik Mansab Khan","Muhammad Rafique Abdul Aziz"],"cover_i":14856377,"edition_count":1,"first_publish_year":2025,"key":"/works/OL42823332W","title":"A TOUR OF THE WORLD"}
+ ],
+ "half of a yellow": [
+  {"author_name":["Chimamanda Ngozi Adichie"],"cover_i":8472660,"edition_count":43,"first_publish_year":2006,"key":"/works/OL5731542W","title":"Half of a Yellow Sun"},
+  {"author_name":["Chimamanda Ngozi Adichie"],"cover_i":13286449,"edition_count":2,"first_publish_year":2014,"key":"/works/OL25172750W","title":"Half of a Yellow Sun, Americanah, Purple Hibiscus"},
+  {"author_name":["Janika Oza"],"cover_i":13838401,"edition_count":7,"first_publish_year":2023,"key":"/works/OL28800079W","title":"A History of Burning"},
+  {"author_name":["Course Hero"],"edition_count":1,"first_publish_year":2021,"key":"/works/OL28913500W","title":"Study Guide for Chimamanda Ngozi Adichie's Half of a Yellow Sun"},
+  {"edition_count":1,"key":"/works/OL45277754W","title":"Half of a Yellow Sun"},
+  {"author_name":["Bukiloo Publishing"],"edition_count":1,"first_publish_year":2020,"key":"/works/OL30671447W","title":"Half of a Sun in Yellow"},
+  {"cover_i":14063074,"edition_count":1,"first_publish_year":2019,"key":"/works/OL45589115W","title":"Study Guide"},
+  {"author_name":["Arthur Conan Doyle"],"cover_i":12501284,"edition_count":118,"first_publish_year":1900,"key":"/works/OL262554W","title":"The Complete Sherlock Holmes [4 novels, 56 stories]"}
+ ],
+ "yellow sun": [
+  {"author_name":["Chimamanda Ngozi Adichie"],"cover_i":8472660,"edition_count":43,"first_publish_year":2006,"key":"/works/OL5731542W","title":"Half of a Yellow Sun"},
+  {"author_name":["Chimamanda Ngozi Adichie"],"cover_i":13286449,"edition_count":2,"first_publish_year":2014,"key":"/works/OL25172750W","title":"Half of a Yellow Sun, Americanah, Purple Hibiscus"},
+  {"author_name":["Aldous Huxley"],"cover_i":5920672,"edition_count":299,"first_publish_year":1921,"key":"/works/OL64369W","title":"Crome yellow"},
+  {"author_name":["Malavika Kannan"],"cover_i":14377423,"edition_count":2,"first_publish_year":2023,"key":"/works/OL31103293W","title":"All the Yellow Suns"},
+  {"author_name":["Michael Arndt"],"cover_i":10544873,"edition_count":4,"first_publish_year":2020,"key":"/works/OL21672301W","title":"One Yellow Sun"},
+  {"author_name":["Janika Oza"],"cover_i":13838401,"edition_count":7,"first_publish_year":2023,"key":"/works/OL28800079W","title":"A History of Burning"},
+  {"author_name":["Andrew Lang","Leonora Blanche Lang"],"cover_i":5275099,"edition_count":458,"first_publish_year":1894,"key":"/works/OL1088888W","title":"The Yellow Fairy Book"},
+  {"author_name":["Natalie Smyth"],"cover_i":14741023,"edition_count":3,"first_publish_year":2012,"key":"/works/OL34254739W","title":"Yellow Sun, the Green Meadow"}
+ ],
+ "half of a": [
+  {"author_name":["Chimamanda Ngozi Adichie"],"cover_i":8472660,"edition_count":43,"first_publish_year":2006,"key":"/works/OL5731542W","title":"Half of a Yellow Sun"},
+  {"author_name":["Chimamanda Ngozi Adichie"],"cover_i":13286449,"edition_count":2,"first_publish_year":2014,"key":"/works/OL25172750W","title":"Half of a Yellow Sun, Americanah, Purple Hibiscus"},
+  {"author_name":["Brit Bennett","Brit Bennett"],"cover_i":10095692,"edition_count":16,"first_publish_year":2020,"key":"/works/OL20799434W","title":"The Vanishing Half"},
+  {"author_name":["J. K. Rowling"],"cover_i":10716273,"edition_count":177,"first_publish_year":2005,"key":"/works/OL82565W","title":"Harry Potter and the Half-Blood Prince"},
+  {"author_name":["Allie Brosh"],"cover_i":7265412,"edition_count":10,"first_publish_year":2013,"key":"/works/OL16808806W","title":"Hyperbole and a Half"},
+  {"author_name":["Bukiloo Publishing"],"edition_count":1,"first_publish_year":2020,"key":"/works/OL30671447W","title":"Half of a Sun in Yellow"},
+  {"author_name":["Elizabeth McNeill"],"cover_i":34178,"edition_count":10,"first_publish_year":1978,"key":"/works/OL5731338W","title":"Nine and a half weeks"},
+  {"author_name":["Eimear McBride"],"cover_i":9152963,"edition_count":12,"first_publish_year":2013,"key":"/works/OL20494708W","title":"A Girl Is a Half-formed Thing"}
+ ],
+ "the river between": [
+  {"author_name":["Ngũgĩ wa Thiongʼo"],"cover_i":14337540,"edition_count":26,"first_publish_year":1965,"key":"/works/OL10246W","title":"The river between"},
+  {"author_name":["Richard Peck"],"cover_i":575476,"edition_count":2,"first_publish_year":2003,"key":"/works/OL55367W","title":"The river between us"},
+  {"author_name":["Richard Peck"],"cover_i":167545,"edition_count":2,"first_publish_year":2005,"key":"/works/OL31210710W","title":"The River Between Us"},
+  {"author_name":["Jacquelyn Cook"],"cover_i":10320445,"edition_count":4,"first_publish_year":1985,"key":"/works/OL15562631W","title":"The river between"},
+  {"author_name":["Lawrence Clark Powell"],"cover_i":4397625,"edition_count":1,"first_publish_year":1979,"key":"/works/OL2949029W","title":"The river between"},
+  {"author_name":["Diana Bailey"],"cover_i":6678398,"edition_count":1,"first_publish_year":1985,"key":"/works/OL13593971W","title":"Ngugi wa Thiong'o, The river between"},
+  {"author_name":["Richard Peck"],"cover_i":7107488,"edition_count":1,"first_publish_year":2004,"key":"/works/OL15710196W","title":"The river between us"},
+  {"author_name":["Louis Forgione"],"cover_i":13503310,"edition_count":3,"first_publish_year":1928,"key":"/works/OL7009814W","title":"The river between"}
+ ],
+ "the river": [
+  {"author_name":["Gary Paulsen"],"cover_i":9395501,"edition_count":17,"first_publish_year":1991,"key":"/works/OL14850218W","title":"The River"},
+  {"author_name":["Ngũgĩ wa Thiongʼo"],"cover_i":14337540,"edition_count":26,"first_publish_year":1965,"key":"/works/OL10246W","title":"The river between"},
+  {"author_name":["Anthony, Michael"],"cover_i":275219,"edition_count":6,"first_publish_year":1967,"key":"/works/OL1728369W","title":"Green days by the river"},
+  {"author_name":["V. S. Naipaul"],"cover_i":8304124,"edition_count":14,"first_publish_year":1979,"key":"/works/OL103108W","title":"A Bend in the River"},
+  {"author_name":["Louis L'Amour"],"cover_i":7238625,"edition_count":16,"first_publish_year":1983,"key":"/works/OL51033W","title":"Ride the river"},
+  {"author_name":["Kathleen E. Woodiwiss"],"cover_i":235751,"edition_count":6,"first_publish_year":1997,"key":"/works/OL59372W","title":"Petals on the River"},
+  {"author_name":["Christopher Buehlman"],"cover_i":7995577,"edition_count":7,"first_publish_year":2011,"key":"/works/OL15920647W","title":"Those across the river"},
+  {"author_name":["Eva Ibbotson"],"cover_i":361258,"edition_count":24,"first_publish_year":2001,"key":"/works/OL104419W","title":"Journey to the River Sea"}
+ ]
+}

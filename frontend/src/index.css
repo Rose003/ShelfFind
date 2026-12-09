@@ -600,3 +600,23 @@ button.full { width: 100%; padding: 12px; }
 @media (max-width: 640px) { .ts-long { display: none; } .ts-short { display: inline; } }
 .demo-switch { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: .78rem; color: var(--muted); cursor: pointer; }
 .demo-switch input { width: auto; accent-color: var(--accent); }
+
+/* Cover identification: "Is this your book?" */
+.cr-match { display: flex; flex-direction: column; gap: 8px; }
+.cr-q { margin: 0; font-family: var(--serif); font-size: 1.1rem; }
+.cr-candidate { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: start; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.cr-candidate strong { display: block; line-height: 1.25; }
+.cr-candidate .row { margin-top: 8px; flex-wrap: wrap; gap: 8px; }
+.cr-thumb, .cr-candidate .nocover { width: 72px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 4px; }
+.cr-others { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cr-other { border-radius: 8px; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; align-items: center; width: 100%; text-align: left; background: transparent; color: var(--ink); border: 1px solid var(--line); padding: 6px 8px; font-weight: 400; }
+.cr-other:hover { background: var(--bg); }
+.cr-other strong, .cr-other .muted { display: block; }
+.cr-mini, .cr-other .nocover { background: var(--bg-deep); width: 36px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 3px; font-size: 0; }
+.cr-manual { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.cr-manual .row { display: flex; gap: 8px; }
+.cr-manual .row input { flex: 1; min-width: 0; }
+@media (max-width: 560px) {
+  .cr-candidate { grid-template-columns: 56px minmax(0, 1fr); }
+  .cr-thumb, .cr-candidate .nocover { width: 56px; }
+}

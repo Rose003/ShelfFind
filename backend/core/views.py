@@ -18,6 +18,7 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.throttling import SimpleRateThrottle
 
+from . import identify as cover_identify
 from . import services
 from .models import AvailabilityRequest, Book, Contribution, Library, Notification, Profile
 from .permissions import IsContributor, IsReviewer, IsSignedIn, role_of
@@ -146,6 +147,35 @@ def books(request):
     except services.SourceError as exc:
         return _source_error(exc, "book information", simulated)
     return Response({"query": q, "isbn": isbn or None, "source": "Open Library", "results": results})
+
+
+class IdentifyRateThrottle(SimpleRateThrottle):
+    """Each identification runs several Open Library searches, so cap it per client IP."""
+
+    scope = "identify"
+
+    def get_cache_key(self, request, view):
+        return self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}
+
+
+@api_view(["POST"])
+@throttle_classes([IdentifyRateThrottle])
+def identify_book(request):
+    """Match the text read from a cover photo (all lines, with their sizes) to Open Library works."""
+    raw = request.data.get("lines") if isinstance(request.data, dict) else None
+    if not isinstance(raw, list) or not raw:
+        return Response({"error": "Send the text lines read from the cover."}, status=400)
+    lines = [l for l in raw[:40] if isinstance(l, dict) and isinstance(l.get("text"), str)]
+    if not lines:
+        return Response({"error": "Send the text lines read from the cover."}, status=400)
+    simulated = _outage(request)
+    try:
+        if simulated:
+            services.search_books(query="simulated", simulate_failure=True)
+        result = cover_identify.identify(lines)
+    except services.SourceError as exc:
+        return _source_error(exc, "book information", simulated)
+    return Response({"source": "Open Library", **result})
 
 
 # ---------- libraries (OpenStreetMap) ----------

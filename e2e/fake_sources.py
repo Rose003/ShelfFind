@@ -7,6 +7,7 @@ FIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "backend", 
 OL_WORK = json.load(open(os.path.join(FIX, "openlibrary_work_isbns.json")))
 STRATHMORE_RSS = open(os.path.join(FIX, "strathmore_search.rss")).read()
 STRATHMORE_ITEMS = json.load(open(os.path.join(FIX, "strathmore_items.json")))
+OL_IDENTIFY = json.load(open(os.path.join(FIX, "openlibrary_identify.json")))  # real responses, recorded 2026-12-09
 NOMINATIM_LIBS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "nominatim_libraries_nairobi.json")))
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import urlparse, parse_qs
@@ -42,6 +43,8 @@ class H(BaseHTTPRequestHandler):
         m = re.match(r"^/strathmore/api/v1/public/biblios/(\d+)/items$", u.path)
         if m:
             return self.send(200, STRATHMORE_ITEMS.get(m.group(1), []))
+        if u.path == "/search.json" and q.get("limit") == "8":  # cover identification searches
+            return self.send(200, {"docs": OL_IDENTIFY.get((q.get("q") or "").lower(), [])})
         if u.path == "/search.json":
             text = (q.get("q") or "").lower()
             if q.get("isbn") == "9780385474542" or "fall apart" in text or "achebe" in text:

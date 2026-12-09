@@ -1,32 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
-import { detectIsbn, frameCanvas, preprocess, readCover } from '../ocr.js'
+import { readCoverOrIsbn } from '../ocr.js'
 
-const TICK_MS = 1200
-const MIN_CONFIDENCE = 55
-const MAX_SIDE = 1100 // downscale frames before OCR: faster on phones, still plenty for cover titles
-
-const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
-
-/** Scale the full camera frame down (no cropping) so OCR sees the whole cover. */
-function wholeFrame(video) {
-  const w = video.videoWidth, h = video.videoHeight
-  const k = Math.min(1, MAX_SIDE / Math.max(w, h))
-  const c = document.createElement('canvas')
-  c.width = Math.round(w * k)
-  c.height = Math.round(h * k)
-  c.getContext('2d').drawImage(video, 0, 0, c.width, c.height)
-  return c
-}
+const TICK_MS = 700
+const words = (lines) => new Set(lines.flatMap((l) => l.text.toLowerCase().match(/[a-z0-9]{3,}/g) || []))
 
 /**
- * Live camera scan of the whole cover. Each tick: look for an ISBN barcode (exact), otherwise read all the text
- * on the cover and pick the title (the largest confident lines). A title is only passed on once two consecutive
- * frames agree, so the box doesn't flicker; the person still checks it before searching.
+ * Live camera scan of the whole cover. Each tick: look for an ISBN barcode (exact), otherwise read all the
+ * text on the cover. Once two frames in a row agree on most of the words, scanning pauses and the text is
+ * handed to the parent, which matches it against Open Library.
  */
-export default function CameraScanner({ onText, onIsbn, onClose }) {
+export default function CameraScanner({ onRead, onIsbn, onClose }) {
   const videoRef = useRef(null)
   const busy = useRef(false)
-  const lastTitle = useRef('')
+  const last = useRef(null)
   const [status, setStatus] = useState('Starting camera…')
   const [found, setFound] = useState(false)
   const [paused, setPaused] = useState(false)
@@ -44,7 +30,7 @@ export default function CameraScanner({ onText, onIsbn, onClose }) {
         if (cancelled) return stream.getTracks().forEach((t) => t.stop())
         videoRef.current.srcObject = stream
         await videoRef.current.play()
-        setStatus('Point your camera at the book cover, front or back. Hold it steady.')
+        setStatus('Point your camera at the front cover and hold it steady.')
       } catch (e) {
         setError(
           window.isSecureContext
@@ -61,31 +47,37 @@ export default function CameraScanner({ onText, onIsbn, onClose }) {
 
   useEffect(() => {
     if (paused || error) return
+    let stopped = false
     const id = setInterval(async () => {
       const video = videoRef.current
       if (busy.current || !video || video.readyState < 2) return
       busy.current = true
       try {
-        const isbn = await detectIsbn(frameCanvas(video))
-        if (isbn) {
-          setStatus(`Barcode found: ISBN ${isbn}`)
+        const result = await readCoverOrIsbn(video) // the whole frame, scaled down inside
+        if (stopped) return
+        if (result.isbn) {
+          setStatus(`Barcode found: ISBN ${result.isbn}`)
           setFound(true)
           setPaused(true)
-          onIsbn(isbn)
+          onIsbn(result.isbn)
           return
         }
-        const { title, alternatives, confidence } = await readCover(preprocess(wholeFrame(video)))
-        if (title.length >= 3 && confidence >= MIN_CONFIDENCE) {
-          if (norm(title) === norm(lastTitle.current)) {
-            setStatus(`Found the title “${title}”. Check it below, or keep scanning.`)
-            setFound(true)
-            onText(title, alternatives)
-          } else {
-            setStatus(`Reading the cover… “${title}”`)
-          }
-          lastTitle.current = title
+        const now = words(result.lines)
+        if (now.size === 0) {
+          setStatus('Looking for text on the cover…')
+          last.current = null
+          return
+        }
+        const prev = last.current
+        const shared = prev ? [...now].filter((w) => prev.has(w)).length : 0
+        last.current = now
+        if (prev && shared / Math.max(1, Math.min(now.size, prev.size)) >= 0.6) {
+          setStatus('Cover read. Scanning paused: press Resume to scan another book.')
+          setFound(true)
+          setPaused(true)
+          onRead(result)
         } else {
-          setStatus(title ? 'Getting closer… hold the cover steady and well lit.' : 'Looking for text on the cover…')
+          setStatus(`Reading the cover… ${result.guess ? `“${result.guess}”` : ''}`)
         }
       } catch {
         setStatus('Text recognition hit a problem. Keep the cover steady and try again.')
@@ -93,8 +85,8 @@ export default function CameraScanner({ onText, onIsbn, onClose }) {
         busy.current = false
       }
     }, TICK_MS)
-    return () => clearInterval(id)
-  }, [paused, error, onText, onIsbn])
+    return () => { stopped = true; clearInterval(id) }
+  }, [paused, error, onRead, onIsbn])
 
   return (
     <div className="scanner">
@@ -110,7 +102,7 @@ export default function CameraScanner({ onText, onIsbn, onClose }) {
       <p className="muted small" aria-live="polite">{status}</p>
       <div className="row">
         {!error && (
-          <button type="button" className="secondary" onClick={() => setPaused((p) => !p)}>
+          <button type="button" className="secondary" onClick={() => { last.current = null; setFound(false); setPaused((p) => !p) }}>
             {paused ? 'Resume scanning' : 'Pause'}
           </button>
         )}

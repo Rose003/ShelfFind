@@ -101,6 +101,32 @@ def search_books(query: str = "", isbn: str = "", simulate_failure: bool = False
     return results
 
 
+def search_works(query: str) -> list[dict]:
+    """Wider Open Library search used to identify a cover: more results, plus edition counts for ranking."""
+    # No ISBN lists here: they are large and identification doesn't need them.
+    params = {"q": query, "limit": 8, "fields": "key,title,author_name,first_publish_year,cover_i,edition_count"}
+    key = _cache_key("olw", sorted(params.items()))
+    cached = cache.get(key)
+    if cached is not None:
+        return [dict(b) for b in cached]
+    data = _get("Open Library", settings.OPEN_LIBRARY_SEARCH_URL, params)
+    results = []
+    for doc in data.get("docs") or []:
+        if not doc.get("key") or not doc.get("title"):
+            continue
+        results.append({
+            "key": doc["key"],
+            "title": doc["title"],
+            "authors": doc.get("author_name") or [],
+            "first_publish_year": doc.get("first_publish_year"),
+            "cover_url": cover_url(doc.get("cover_i")),
+            "source_url": f"https://openlibrary.org{doc['key']}",
+            "edition_count": doc.get("edition_count") or 0,
+        })
+    cache.set(key, results, 86400)
+    return [dict(b) for b in results]
+
+
 # ---------- Task 2: geocoding + libraries ----------
 # Each step tries several providers in order, so one blocked or overloaded public service doesn't break the page:
 #   geocoding:  Geoapify (only if GEOAPIFY_API_KEY is set) -> Nominatim -> Open-Meteo
